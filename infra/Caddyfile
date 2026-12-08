@@ -1,0 +1,19 @@
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+http://localhost:8080 {
+	redir https://localhost:8443{uri} 308
+}
+
+https://localhost:8443 {
+	tls internal {
+		protocols tls1.2 tls1.3
+	}
+
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto https
+	}
+}
