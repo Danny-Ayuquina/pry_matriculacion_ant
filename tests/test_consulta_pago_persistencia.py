@@ -3,11 +3,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
+from io import StringIO
 from threading import Barrier
 
+from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, TransactionTestCase
 
+from matriculacion.consulta_pago.datos_demo import CUENTA_TITULAR_DEMO
 from matriculacion.consulta_pago.escenarios import cargar_escenarios
 from matriculacion.consulta_pago.models import PagoSimulado, TramiteRegistro
 from matriculacion.consulta_pago.repositorios import PagoSimuladoDjango, TramiteRepositorioDjango
@@ -115,3 +119,34 @@ class ConfirmacionConcurrenteTests(TransactionTestCase):
         self.assertEqual(set(resultados), {Pago.CONFIRMADO})
         self.assertEqual(PagoSimulado.objects.filter(tramite_id="tramite-demo-2").count(), 1)
         self.assertEqual(TramiteRegistro.objects.get(pk="tramite-demo-2").pago, Pago.CONFIRMADO)
+
+
+class RecargaDeEscenariosTests(TestCase):
+    def setUp(self):
+        # El comando usa la cuenta sintética titular-demo como dueña de los escenarios.
+        self.titular_id = str(User.objects.create_user(CUENTA_TITULAR_DEMO).pk)
+        cargar_escenarios(self.titular_id)
+        PagoSimuladoDjango().confirmar("tramite-demo-2", CLAVE)
+        TramiteRepositorioDjango().guardar(replace(TramiteRepositorioDjango().obtener("tramite-demo-3"), rtv=RTV.APROBADA))
+
+    def test_la_recarga_conserva_el_avance_de_la_demo(self):
+        recargados = cargar_escenarios(self.titular_id)
+        self.assertEqual(recargados["tramite-demo-2"].pago, Pago.CONFIRMADO)
+        self.assertEqual(recargados["tramite-demo-3"].rtv, RTV.APROBADA)
+        self.assertEqual(PagoSimulado.objects.count(), 2)
+
+    def test_el_reinicio_explicito_vuelve_al_estado_inicial(self):
+        call_command("cargar_demo_consulta_pago", "--reiniciar", stdout=StringIO())
+        self.assertEqual(
+            {t.id: (t.pago, t.rtv) for t in map(TramiteRepositorioDjango().obtener, ("tramite-demo-1", "tramite-demo-2", "tramite-demo-3"))},
+            {
+                "tramite-demo-1": (Pago.SIN_DEUDA, RTV.PENDIENTE),
+                "tramite-demo-2": (Pago.PENDIENTE, RTV.PENDIENTE),
+                "tramite-demo-3": (Pago.CONFIRMADO, RTV.PENDIENTE),
+            },
+        )
+        self.assertEqual(list(PagoSimulado.objects.values_list("tramite_id", flat=True)), ["tramite-demo-3"])
+
+    def test_el_comando_sin_reinicio_conserva_el_avance(self):
+        call_command("cargar_demo_consulta_pago", stdout=StringIO())
+        self.assertEqual(PagoSimuladoDjango().consultar("tramite-demo-2"), Pago.CONFIRMADO)
