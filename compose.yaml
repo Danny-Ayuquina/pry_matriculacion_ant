@@ -15,16 +15,37 @@ services:
       retries: 30
     networks: [datos]
 
+  # Base efímera para `manage.py test`. No guarda datos ni publica puertos.
+  db_pruebas:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pruebas
+      POSTGRES_PASSWORD: ${PRUEBAS_ADMIN_PASSWORD:?Ejecute python scripts/preparar_entorno.py}
+      PRUEBAS_DB_PASSWORD: ${PRUEBAS_DB_PASSWORD:?Ejecute python scripts/preparar_entorno.py}
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./infra/postgres/inicializar_pruebas.sh:/docker-entrypoint-initdb.d/01-pruebas.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "pruebas"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [pruebas]
+
   web:
     build: .
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Ejecute python scripts/preparar_entorno.py}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Ejecute python scripts/preparar_entorno.py}
+      PRUEBAS_DB_PASSWORD: ${PRUEBAS_DB_PASSWORD:?Ejecute python scripts/preparar_entorno.py}
     command: ["sh", "-ec", "python manage.py migrate --noinput && exec gunicorn --bind 0.0.0.0:8000 --workers 2 matriculacion.web.wsgi:application"]
     depends_on:
       db:
         condition: service_healthy
-    networks: [entrada, datos]
+      db_pruebas:
+        condition: service_healthy
+    networks: [entrada, datos, pruebas]
 
   caddy:
     image: caddy:2-alpine
@@ -40,6 +61,8 @@ services:
 networks:
   entrada:
   datos:
+    internal: true
+  pruebas:
     internal: true
 
 volumes:

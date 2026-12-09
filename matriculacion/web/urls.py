@@ -1,5 +1,5 @@
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 from django.views.decorators.http import require_safe
 
 
@@ -11,4 +11,5 @@ def salud(request):
 urlpatterns = [
     path("", salud, name="inicio"),
     path("salud/", salud, name="salud"),
+    path("", include("matriculacion.consulta_pago.urls")),
 ]
