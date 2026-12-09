@@ -41,9 +41,13 @@ def _error(estado: int, mensaje: str) -> JsonResponse:
 
 
 def _formulario_con_campos(request, permitidos: set[str]) -> bool:
-    """Lista blanca: rechaza cuerpos no de formulario y cualquier campo no previsto (R06)."""
-    if request.body and request.content_type not in TIPOS_FORMULARIO:
-        return False
+    """Lista blanca: rechaza cuerpos no de formulario y cualquier campo no previsto (R06).
+
+    Los formularios ya los leyó Django al validar CSRF; se revisan solo con POST y FILES,
+    sin volver a leer el cuerpo. Otros tipos no se parsean y su cuerpo debe venir vacío.
+    """
+    if request.content_type not in TIPOS_FORMULARIO:
+        return not request.body
     return set(request.POST) <= permitidos | CAMPOS_TECNICOS and not request.FILES
 
 

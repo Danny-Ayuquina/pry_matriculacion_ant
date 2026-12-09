@@ -42,10 +42,13 @@ Después se aplica `validar_reserva` o `validar_emision` del dominio con el `Tra
 
 - **Pruebas sin base de datos:** `datos_demo.tramites_demo(titular_id)` devuelve los tres `Tramite` de dominio.
 - **Pruebas Django:** `escenarios.cargar_escenarios(titular_id)` los persiste y deja el pago de `tramite-demo-3` registrado mediante `PagoPort`. El `titular_id` debe ser `str(usuario.pk)` del titular de la prueba.
-- **Base del portal:** el comando `cargar_demo_consulta_pago` crea las cuentas `titular-demo` y `titular-ajeno` en el grupo `titular`, sin contraseña utilizable, y carga los escenarios. Repetirlo no duplica datos.
+- **Base del portal:** el comando `cargar_demo_consulta_pago` crea las cuentas `titular-demo` y `titular-ajeno` en el grupo `titular`, sin contraseña utilizable, y carga los escenarios.
+
+**Repetir la carga.** Volver a ejecutar el comando no duplica datos y conserva el avance de la demo: un `tramite-demo-2` ya pagado sigue `confirmado` y la RTV registrada se mantiene. Para volver al estado inicial a propósito se usa `--reiniciar`. Esa opción borra los pagos y los trámites de los tres escenarios y los vuelve a crear. Lo mismo hace `cargar_escenarios(titular_id, reiniciar=True)`.
 
 ```powershell
 docker compose exec -T web python manage.py cargar_demo_consulta_pago
+docker compose exec -T web python manage.py cargar_demo_consulta_pago --reiniciar
 ```
 
 ## Rutas HTTP
@@ -67,7 +70,7 @@ docker compose exec -T web python manage.py cargar_demo_consulta_pago
 | 400 | Formato o campos no admitidos |
 | 409 | Estado incompatible, por ejemplo pagar sin deuda o reutilizar una clave de otro trámite |
 
-Las rutas de escritura exigen CSRF.
+Las rutas de escritura exigen CSRF. Aceptan formularios `application/x-www-form-urlencoded` y `multipart/form-data`, y sus campos se validan contra una lista blanca sin volver a leer el cuerpo. Cualquier otro tipo de contenido debe llegar con el cuerpo vacío.
 
 ## Controles implementados
 

@@ -1,7 +1,10 @@
 """Entrada HTTP de consulta y pago: R06, R08, R13 y titularidad (RS08)."""
 
 from django.contrib.auth.models import Group, User
+from urllib.parse import urlencode
+
 from django.test import Client, TestCase
+from django.utils.crypto import get_random_string
 
 from matriculacion.consulta_pago.datos_demo import CUENTA_TITULAR_AJENO, CUENTA_TITULAR_DEMO
 from matriculacion.consulta_pago.escenarios import cargar_escenarios
@@ -106,4 +109,50 @@ class ConsultaPagoWebTests(TestCase):
         cliente = Client(enforce_csrf_checks=True)
         cliente.force_login(self.dueno)
         self.assertEqual(self._pagar(cliente).status_code, 403)
+        self.assertFalse(PagoSimulado.objects.filter(tramite_id="tramite-demo-2").exists())
+
+
+class EscrituraConCsrfTests(TestCase):
+    """Formularios reales con CSRF activo: Django ya leyó el cuerpo al validar el token."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.dueno = User.objects.create_user(CUENTA_TITULAR_DEMO)
+        cls.dueno.groups.add(Group.objects.create(name="titular"))
+        cargar_escenarios(str(cls.dueno.pk))
+
+    def setUp(self):
+        self.token = get_random_string(32)
+        self.cliente = Client(enforce_csrf_checks=True)
+        self.cliente.force_login(self.dueno)
+        self.cliente.cookies["csrftoken"] = self.token
+        self.cabeceras = {"host": "localhost", "origin": "https://localhost"}
+
+    def _enviar(self, ruta, campos, formato, **cabeceras):
+        datos = {**campos, "csrfmiddlewaretoken": self.token}
+        extra = {"content_type": "application/x-www-form-urlencoded"} if formato == "urlencoded" else {}
+        cuerpo = urlencode(datos) if formato == "urlencoded" else datos
+        return self.cliente.post(ruta, cuerpo, secure=True, headers={**self.cabeceras, **cabeceras}, **extra)
+
+    def test_abrir_y_pagar_con_csrf_en_ambos_formatos_de_formulario(self):
+        for formato in ("multipart", "urlencoded"):
+            with self.subTest(formato=formato):
+                abierto = self._enviar("/tramites/", {"placa": "DEMO-001"}, formato)
+                self.assertEqual(abierto.status_code, 201)
+                pagado = self._enviar(
+                    "/tramites/tramite-demo-2/pago/", {}, formato, **{"Idempotency-Key": f"clave-{formato}-000000001"}
+                )
+                self.assertEqual(pagado.status_code, 200)
+                self.assertEqual(pagado.json()["pago"], "confirmado")
+        self.assertEqual(PagoSimulado.objects.filter(tramite_id="tramite-demo-2").count(), 1)
+
+    def test_lista_blanca_con_csrf_en_ambos_formatos_de_formulario(self):
+        for formato in ("multipart", "urlencoded"):
+            with self.subTest(formato=formato):
+                extra = self._enviar("/tramites/", {"placa": "DEMO-001", "ingresos": "1000"}, formato)
+                self.assertEqual(extra.status_code, 400)
+                tarjeta = self._enviar(
+                    "/tramites/tramite-demo-2/pago/", {"cvv": "123"}, formato, **{"Idempotency-Key": CLAVE}
+                )
+                self.assertEqual(tarjeta.status_code, 400)
         self.assertFalse(PagoSimulado.objects.filter(tramite_id="tramite-demo-2").exists())
