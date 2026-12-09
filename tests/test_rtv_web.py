@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from threading import Barrier
+from unittest.mock import patch
 
 from django.contrib.auth.models import Group, User
 from django.db import IntegrityError, connection
@@ -82,6 +83,28 @@ class RtvWebTests(TestCase):
         self.assertEqual(self._cliente().get(CONSULTA, **HTTPS).status_code, 401)
         self.assertEqual(self._cliente(self.ajeno).get(CONSULTA, **HTTPS).status_code, 403)
         self.assertEqual(self._cliente(self.dueno).get(CONSULTA, **HTTPS).json()["resultado"], "pendiente")
+
+    def test_consulta_consistente_si_se_registra_la_rtv_mientras_se_lee(self):
+        leer = TramiteRepositorioDjango.obtener
+        registrado = []
+
+        def leer_y_registrar(repositorio, tramite_id):
+            tramite = leer(repositorio, tramite_id)
+            if not registrado:  # el rechazo se guarda justo después de la primera lectura
+                registrado.append(True)
+                RevisionRepositorioDjango().registrar(Revision(
+                    tramite_id, "turno-demo-1", RTV.RECHAZADA, ("frenos",), str(self.inspector.pk), datetime.now(UTC)
+                ))
+            return tramite
+
+        cliente = self._cliente(self.emisor)
+        with patch.object(TramiteRepositorioDjango, "obtener", leer_y_registrar):
+            respuesta = cliente.get(CONSULTA, **HTTPS)
+        self.assertTrue(registrado)
+        self.assertEqual(respuesta.json(), {
+            "tramite_id": "tramite-demo-1", "resultado": "rechazada", "requiere_nueva_revision": True,
+            "observaciones": ["Frenos fuera de tolerancia"],
+        })
 
     def test_registro_exige_csrf(self):
         cliente = self._cliente(self.inspector, enforce_csrf_checks=True)

@@ -40,7 +40,7 @@ Errores: 401 sin sesión, 403 rol no permitido o falta de CSRF, 404 turno o trá
 
 ## Controles y pruebas
 
-Comando: `docker compose exec -T web python manage.py test`. Resultado del 9 de diciembre de 2026: 49 pruebas aprobadas.
+Comando: `docker compose exec -T web python manage.py test`. Resultado del 9 de diciembre de 2026: 50 pruebas aprobadas.
 
 | ID | Control | Estado |
 | --- | --- | --- |

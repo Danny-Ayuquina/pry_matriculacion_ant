@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
@@ -113,4 +113,8 @@ class ConsultarRTV:
             raise PermissionError("No tiene acceso a esta revisión.")
         if tramite is None:
             raise TramiteNoEncontrado(tramite_id)
-        return tramite, self._revisiones.obtener(tramite.id)
+        revision = self._revisiones.obtener(tramite.id)
+        # El estado y las observaciones salen de la misma lectura: la RTV pudo registrarse después de leer el trámite.
+        if revision is not None:
+            tramite = replace(tramite, rtv=revision.resultado)
+        return tramite, revision
