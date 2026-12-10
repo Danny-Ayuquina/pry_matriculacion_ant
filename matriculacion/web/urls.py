@@ -1,9 +1,9 @@
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.http import JsonResponse
 from django.urls import include, path
 from django.views.decorators.http import require_safe
 
-from .portal import panel, publico
+from .portal import ingresar, ingresar_mfa, panel, publico
 
 
 @require_safe
@@ -14,7 +14,8 @@ def salud(request):
 urlpatterns = [
     path("", publico, name="publico"),
     path("panel/", panel, name="inicio"),
-    path("ingresar/", LoginView.as_view(template_name="portal/ingresar.html"), name="ingresar"),
+    path("ingresar/", ingresar, name="ingresar"),
+    path("ingresar/mfa/", ingresar_mfa, name="ingresar_mfa"),
     path("salir/", LogoutView.as_view(), name="salir"),
     path("salud/", salud, name="salud"),
     path("", include("matriculacion.consulta_pago.urls")),

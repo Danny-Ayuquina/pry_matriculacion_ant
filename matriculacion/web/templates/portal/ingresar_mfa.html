@@ -1,0 +1,40 @@
+{% extends "portal/base.html" %}
+{% block title %}Verificación MFA · Portal de matriculación{% endblock %}
+{% block content %}
+<div class="acceso acceso-login">
+    <section class="presentacion" aria-labelledby="titulo-mfa-info">
+        <span class="etiqueta-hero">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Segundo factor obligatorio (RS01 · R29)
+        </span>
+        <h1 id="titulo-mfa-info">Verificación en dos pasos</h1>
+        <p>Las cuentas operativas de <strong>Inspector</strong>, <strong>Emisor</strong> y <strong>Auditor</strong> requieren un código temporal TOTP de 6 dígitos para acceder al panel.</p>
+        <p>Los códigos cambian cada 30 segundos y no pueden reutilizarse en la misma ventana.</p>
+    </section>
+    <section class="tarjeta login" aria-labelledby="titulo-mfa">
+        <span class="etiqueta-suave">Autenticación TOTP</span>
+        <h2 id="titulo-mfa">Ingresa tu código</h2>
+        <p>Cuenta verificada: <strong class="mono">{{ usuario_mfa }}</strong></p>
+        {% if error_mfa %}
+            <p class="aviso aviso-error" role="alert">{{ error_mfa }}</p>
+        {% endif %}
+        {% if not sin_credencial %}
+        <form method="post" action="{% url 'ingresar_mfa' %}" class="campos" id="form-mfa">
+            {% csrf_token %}
+            <div class="grupo-campo">
+                <label for="codigo-totp">Código de 6 dígitos</label>
+                <input id="codigo-totp" class="input-totp mono" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required autofocus>
+            </div>
+            <div class="acciones-login">
+                <button class="boton" type="submit">Verificar y entrar</button>
+                <a class="enlace-volver" href="{% url 'ingresar' %}">Cambiar de cuenta</a>
+            </div>
+        </form>
+        {% else %}
+        <div class="acciones-login">
+            <a class="boton boton-secundario" href="{% url 'ingresar' %}">Volver al inicio de sesión</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -19,7 +19,9 @@
         <p>Ingresa con tu cuenta de demostración para acceder a tu panel.</p>
         <form method="post" action="{% url 'ingresar' %}" class="campos" id="form-login">
             {% csrf_token %}
-            {% if form.errors %}
+            {% if error_bloqueo %}
+                <p class="aviso aviso-error" role="alert">{{ error_bloqueo }}</p>
+            {% elif form.errors %}
                 <p class="aviso aviso-error" role="alert">El usuario o la contraseña son incorrectos.</p>
             {% endif %}
             <div class="grupo-campo">

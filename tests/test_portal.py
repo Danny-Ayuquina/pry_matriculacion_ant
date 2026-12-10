@@ -12,6 +12,9 @@ from matriculacion.consulta_pago.models import PagoSimulado, TramiteRegistro
 from matriculacion.emision.models import DocumentoEmitido, EventoBitacora
 from matriculacion.rtv.models import RevisionRegistro
 from matriculacion.turnos.models import HorarioCentro, TurnoRegistro
+from matriculacion.web.models import CredencialTOTP
+from matriculacion.web.seguridad import MAX_INTENTOS_FALLIDOS
+from matriculacion.web.totp import codigo_totp, generar_secreto_base32
 
 
 HOST = {"secure": True, "headers": {"Host": "localhost", "Origin": "https://localhost"}}
@@ -113,6 +116,14 @@ class PortalTests(TestCase):
                 "username": nombre, "password": claves[nombre],
                 "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
             }, **HOST)
+            if rol in {"inspector", "emisor", "auditor"}:
+                self.assertEqual(respuesta.url, reverse("ingresar_mfa"))
+                cliente.get(reverse("ingresar_mfa"), **HOST)
+                secreto = CredencialTOTP.objects.get(user__username=nombre).secreto_base32
+                respuesta = cliente.post(reverse("ingresar_mfa"), {
+                    "codigo": codigo_totp(secreto),
+                    "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+                }, **HOST)
             self.assertEqual(respuesta.url, reverse("inicio"))
             self.assertContains(cliente.get(reverse("inicio"), **HOST), f'id="panel-{rol}"')
             return cliente
@@ -194,3 +205,97 @@ class PortalTests(TestCase):
         panel_auditor = self.client.get(reverse("inicio"), **HOST)
         self.assertContains(panel_auditor, 'id="panel-auditor"')
         self.assertContains(panel_auditor, 'data-tramite-auditor="tramite-demo-1"')
+
+    def test_personal_no_entra_sin_totp_y_rechaza_codigo_invalido_o_repetido(self):
+        usuarios = get_user_model()
+        emisor = usuarios.objects.create_user("emisor-mfa", password=CLAVE)
+        emisor.groups.add(Group.objects.get_or_create(name="emisor")[0])
+
+        cliente = Client(enforce_csrf_checks=True)
+        cliente.get(reverse("ingresar"), **HOST)
+        resp = cliente.post(reverse("ingresar"), {
+            "username": "emisor-mfa", "password": CLAVE,
+            "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(resp.url, reverse("ingresar_mfa"))
+        self.assertEqual(cliente.get(reverse("inicio"), **HOST).status_code, 302)
+        self.assertEqual(cliente.get(reverse("ingresar_mfa"), **HOST).status_code, 403)
+
+        secreto = generar_secreto_base32()
+        CredencialTOTP.objects.create(user=emisor, secreto_base32=secreto, habilitado=True)
+        cliente.get(reverse("ingresar_mfa"), **HOST)
+        mal = cliente.post(reverse("ingresar_mfa"), {
+            "codigo": "000000" if codigo_totp(secreto) != "000000" else "111111",
+            "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(mal.status_code, 200)
+        self.assertContains(mal, "El código TOTP es incorrecto")
+        self.assertEqual(cliente.get(reverse("inicio"), **HOST).status_code, 302)
+
+        codigo_valido = codigo_totp(secreto)
+        ok = cliente.post(reverse("ingresar_mfa"), {
+            "codigo": codigo_valido,
+            "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(ok.url, reverse("inicio"))
+        self.assertContains(cliente.get(reverse("inicio"), **HOST), 'id="panel-emisor"')
+
+        # Reutilizar el mismo código en la misma ventana de 30s debe fallar.
+        cliente2 = Client(enforce_csrf_checks=True)
+        cliente2.get(reverse("ingresar"), **HOST)
+        cliente2.post(reverse("ingresar"), {
+            "username": "emisor-mfa", "password": CLAVE,
+            "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
+        }, **HOST)
+        repetido = cliente2.post(reverse("ingresar_mfa"), {
+            "codigo": codigo_valido,
+            "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(repetido.status_code, 200)
+        self.assertContains(repetido, "ya fue utilizado")
+
+    def test_bloqueo_por_intentos_fallidos_en_login_y_totp(self):
+        usuarios = get_user_model()
+        inspector = usuarios.objects.create_user("inspector-bloqueo", password=CLAVE)
+        inspector.groups.add(Group.objects.get_or_create(name="inspector")[0])
+        secreto = generar_secreto_base32()
+        CredencialTOTP.objects.create(user=inspector, secreto_base32=secreto, habilitado=True)
+
+        cliente = Client(enforce_csrf_checks=True)
+        cliente.get(reverse("ingresar"), **HOST)
+        for _ in range(MAX_INTENTOS_FALLIDOS):
+            resp = cliente.post(reverse("ingresar"), {
+                "username": "inspector-bloqueo", "password": "Clave-incorrecta-12345",
+                "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+            }, **HOST)
+        self.assertEqual(resp.status_code, 429)
+        bloqueado = cliente.post(reverse("ingresar"), {
+            "username": "inspector-bloqueo", "password": CLAVE,
+            "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(bloqueado.status_code, 429)
+
+        # Ahora probamos bloqueo en el paso TOTP con otra cuenta de personal.
+        auditor = usuarios.objects.create_user("auditor-bloqueo", password=CLAVE)
+        auditor.groups.add(Group.objects.get_or_create(name="auditor")[0])
+        secreto_aud = generar_secreto_base32()
+        CredencialTOTP.objects.create(user=auditor, secreto_base32=secreto_aud, habilitado=True)
+
+        cliente2 = Client(enforce_csrf_checks=True)
+        cliente2.get(reverse("ingresar"), **HOST)
+        cliente2.post(reverse("ingresar"), {
+            "username": "auditor-bloqueo", "password": CLAVE,
+            "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
+        }, **HOST)
+        invalido = "000000" if codigo_totp(secreto_aud) != "000000" else "111111"
+        for _ in range(MAX_INTENTOS_FALLIDOS):
+            resp_mfa = cliente2.post(reverse("ingresar_mfa"), {
+                "codigo": invalido,
+                "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
+            }, **HOST)
+        self.assertEqual(resp_mfa.status_code, 429)
+        bloqueado_mfa = cliente2.post(reverse("ingresar_mfa"), {
+            "codigo": codigo_totp(secreto_aud),
+            "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
+        }, **HOST)
+        self.assertEqual(bloqueado_mfa.status_code, 429)
