@@ -14,4 +14,5 @@ urlpatterns = [
     path("", include("matriculacion.consulta_pago.urls")),
     path("", include("matriculacion.rtv.urls")),
     path("", include("matriculacion.turnos.urls")),
+    path("", include("matriculacion.emision.urls")),
 ]

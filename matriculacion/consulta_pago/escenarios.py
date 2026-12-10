@@ -38,6 +38,10 @@ def _borrar_escenarios(titular_id: str) -> None:
         from matriculacion.turnos.repositorios import liberar_turnos
 
         liberar_turnos(tramites.values_list("pk", flat=True))
+    if apps.is_installed("matriculacion.emision"):
+        # Los documentos simulados se borran; la bitácora no, porque solo admite inserciones.
+        documentos = apps.get_model("emision", "DocumentoEmitido")
+        documentos.objects.filter(tramite_id__in=tramites.values("pk")).delete()
     PagoSimulado.objects.filter(tramite_id__in=tramites.values("pk")).delete()
     tramites.delete()
 
@@ -46,7 +50,7 @@ def cargar_escenarios(titular_id: str, reiniciar: bool = False) -> dict[str, Tra
     """Crea o reutiliza tramite-demo-1 (sin deuda), -2 (pendiente) y -3 (confirmado).
 
     Sin `reiniciar` conserva el avance de la demo (pagos y RTV registrados). Con `reiniciar`
-    limpia las revisiones, los turnos (liberando su cupo) y los pagos asociados y vuelve a crear los trámites de la demo.
+    limpia revisiones, turnos, documentos y pagos de la demo y devuelve los cupos.
     """
     tramites, pagos = TramiteRepositorioDjango(), PagoSimuladoDjango()
     sri, prefectura = SriSimulado(), PrefecturaSimulada()

@@ -47,3 +47,4 @@ El script comprueba la redirección desde el puerto 8080 y valida la cadena y el
 - [Tramo de consulta y pago](documentacion/arquitectura/consulta-pago.md)
 - [Tramo de revisión técnica](documentacion/arquitectura/rtv.md)
 - [Tramo de turnos](documentacion/arquitectura/turnos.md)
+- [Tramo de emisión y auditoría](documentacion/arquitectura/emision-auditoria.md)

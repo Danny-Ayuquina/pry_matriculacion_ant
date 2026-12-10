@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "matriculacion.consulta_pago",
     "matriculacion.rtv",
     "matriculacion.turnos",
+    "matriculacion.emision",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
