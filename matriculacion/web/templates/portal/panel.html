@@ -1,23 +1,36 @@
 {% extends "portal/base.html" %}
 {% block title %}Mi panel · Portal de matriculación{% endblock %}
 {% block content %}
-<section class="encabezado-panel">
-    <div>
-        <h1>Panel de matriculación</h1>
-        {% if roles_visibles %}<p>Acceso como <strong>{{ roles_visibles|join:", " }}</strong></p>{% endif %}
+<section class="encabezado-panel" aria-labelledby="titulo-panel">
+    <div class="encabezado-panel-fila">
+        <div>
+            <h1 id="titulo-panel">Panel de matriculación</h1>
+            {% if roles_visibles %}
+                <p class="subtitulo-panel">
+                    Sesión activa como
+                    {% for rol in roles_visibles %}
+                        <span class="badge badge-rol">{{ rol }}</span>
+                    {% endfor %}
+                </p>
+            {% endif %}
+        </div>
     </div>
     {% if roles_visibles %}
     <nav class="nav-modulos" aria-label="Módulos de tu cuenta">
         {% if es_titular %}
-            <a href="#consulta-publica">Consulta</a><a href="#pago">Pago</a><a href="#turno">Turno</a>
-            <a href="#mi-revision">RTV</a><a href="#mi-documento">Documento</a>
+            <a href="#mi-tramite-seccion">Mi trámite</a>
+            <a href="#pago">Pago</a>
+            <a href="#turno">Turno</a>
+            <a href="#mi-revision">RTV</a>
+            <a href="#mi-documento">Documento</a>
+            <a href="#consulta-publica">Consulta pública</a>
         {% endif %}
         {% if es_inspector %}<a href="#panel-inspector">Registrar revisión</a>{% endif %}
         {% if es_emisor %}<a href="#panel-emisor">Emisión</a>{% endif %}
         {% if es_auditor %}<a href="#panel-auditor">Bitácora</a>{% endif %}
     </nav>
     {% else %}
-        <p class="aviso">Tu cuenta todavía no tiene un rol asignado.</p>
+        <p class="aviso aviso-alerta" role="alert">Tu cuenta todavía no tiene un rol asignado.</p>
     {% endif %}
 </section>
 {% if es_titular %}{% include "portal/titular.html" %}{% endif %}

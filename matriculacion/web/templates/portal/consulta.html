@@ -1,14 +1,31 @@
 <section id="consulta-publica" class="tarjeta consulta" aria-labelledby="titulo-consulta">
-    <div>
+    <div class="cabecera-consulta">
+        <span class="etiqueta-suave">Registro vehicular ANT</span>
         <h2 id="titulo-consulta">Consulta vehicular</h2>
-        <p>Conoce los datos públicos del vehículo. Prueba con la placa <strong>DEMO-002</strong>.</p>
+        <p>Ingresa la placa para consultar sus datos públicos sin exponer información del titular.</p>
     </div>
     <form id="buscar-placa" method="get" action="{% url 'consulta_publica' %}" class="fila-formulario">
         <div class="grupo-campo">
-            <label for="placa-publica">Placa</label>
-            <input id="placa-publica" name="placa" placeholder="DEMO-002" required maxlength="9" autocomplete="off">
+            <label for="placa-publica">Placa del vehículo</label>
+            <div class="input-placa-wrap">
+                <span class="placa-franja" aria-hidden="true">EC</span>
+                <input id="placa-publica" class="input-placa" name="placa" placeholder="PBA-4821" required maxlength="9" autocomplete="off" autocapitalize="characters">
+            </div>
         </div>
-        <button class="boton boton-secundario" type="submit">Consultar</button>
+        <button id="boton-buscar-placa" class="boton" type="submit">Consultar</button>
     </form>
+    <div class="chips-demo" aria-label="Placas de demostración">
+        <span>Placas disponibles:</span>
+        <button type="button" class="chip-demo" data-placa-demo="PBA-4821">PBA-4821</button>
+        <button type="button" class="chip-demo" data-placa-demo="PCQ-9104">PCQ-9104</button>
+        <button type="button" class="chip-demo" data-placa-demo="GBA-3317">GBA-3317</button>
+        <button type="button" class="chip-demo" data-placa-demo="DEMO-002">DEMO-002</button>
+    </div>
     <div id="resultado-placa" class="resultado" role="status" aria-live="polite"></div>
+    {% if not user.is_authenticated %}
+    <div id="cta-post-consulta" class="cta-post-consulta" hidden>
+        <p>¿Este vehículo te pertenece? Inicia sesión para ver valores pendientes y continuar tu renovación.</p>
+        <a id="enlace-cta-titular" class="boton boton-secundario" href="{% url 'ingresar' %}">Ingresar como Titular</a>
+    </div>
+    {% endif %}
 </section>

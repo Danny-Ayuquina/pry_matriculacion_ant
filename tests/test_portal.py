@@ -150,3 +150,47 @@ class PortalTests(TestCase):
         auditor = ingresar("auditor")
         eventos = auditor.get(reverse("bitacora_tramite", args=[tramite]), **HOST).json()["eventos"]
         self.assertEqual([evento["tipo"] for evento in eventos], ["documento_emitido"])
+
+    def test_rediseno_conserva_flujo_y_elementos_por_rol(self):
+        call_command("preparar_demo_web", stdout=StringIO())
+        usuarios = get_user_model()
+
+        publica = self.client.get(reverse("publico"), **HOST)
+        self.assertContains(publica, 'data-placa-demo="PBA-4821"')
+        self.assertContains(publica, 'data-placa-demo="DEMO-002"')
+        self.assertContains(publica, 'id="reloj-ecuador"')
+        self.assertContains(publica, 'id="cta-post-consulta"')
+        self.assertContains(publica, 'id="flujo-renovacion"')
+
+        consulta_real = self.client.get(reverse("consulta_publica"), {"placa": "PBA-4821"}, **HOST)
+        self.assertEqual(consulta_real.status_code, 200)
+        self.assertEqual(consulta_real.json()["marca"], "Chevrolet")
+
+        ingreso = self.client.get(reverse("ingresar"), **HOST)
+        self.assertContains(ingreso, 'id="form-login"')
+        self.assertContains(ingreso, 'id="toggle-clave"')
+
+        self.client.force_login(usuarios.objects.get(username="titular-demo"))
+        panel_titular = self.client.get(reverse("inicio"), **HOST)
+        self.assertContains(panel_titular, 'id="stepper-titular"')
+        self.assertContains(panel_titular, 'id="placas-titular"')
+        self.assertContains(panel_titular, 'data-placa-abrir="PBA-4821"')
+        self.assertContains(panel_titular, 'id="guia-siguiente-paso"')
+        self.assertContains(panel_titular, 'id="imprimir-documento"')
+        self.assertNotContains(panel_titular, 'id="panel-emisor"')
+
+        self.client.force_login(usuarios.objects.get(username="inspector-demo"))
+        panel_inspector = self.client.get(reverse("inicio"), **HOST)
+        self.assertContains(panel_inspector, 'id="panel-inspector"')
+        self.assertContains(panel_inspector, 'id="contador-defectos"')
+
+        self.client.force_login(usuarios.objects.get(username="emisor-demo"))
+        panel_emisor = self.client.get(reverse("inicio"), **HOST)
+        self.assertContains(panel_emisor, 'id="panel-emisor"')
+        self.assertContains(panel_emisor, 'id="requisitos-emisor"')
+        self.assertContains(panel_emisor, 'id="imprimir-documento-emisor"')
+
+        self.client.force_login(usuarios.objects.get(username="auditor-demo"))
+        panel_auditor = self.client.get(reverse("inicio"), **HOST)
+        self.assertContains(panel_auditor, 'id="panel-auditor"')
+        self.assertContains(panel_auditor, 'data-tramite-auditor="tramite-demo-1"')
