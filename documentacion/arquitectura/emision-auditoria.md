@@ -1,6 +1,6 @@
 # Tramo de emisión y evento de auditoría
 
-Rama `emision-auditoria`, creada desde `7e5b128f327b0621e59eaa6f5da12c0474d987f4`, con `main` (`aefd6e3`) incorporado para leer la condición de pago de consulta y pago y el resultado de RTV. El código está en `matriculacion/emision/`.
+Rama `emision-auditoria`, creada desde `7e5b128f327b0621e59eaa6f5da12c0474d987f4`, con `main` (`11935e9`) incorporado para leer la condición de pago de consulta y pago y el resultado de RTV. El código está en `matriculacion/emision/`.
 
 ## Módulos
 
