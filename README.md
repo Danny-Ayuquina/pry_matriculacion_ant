@@ -45,3 +45,4 @@ El script comprueba la redirección desde el puerto 8080 y valida la cadena y el
 - [Flujo de matriculación](documentacion/flujo%20de%20procesos/Diagrama%20de%20flujo%20matriculaci%C3%B3n.md)
 - [Trazabilidad y MITRE ATT&CK](documentacion/matrices/controles-base.md)
 - [Tramo de consulta y pago](documentacion/arquitectura/consulta-pago.md)
+- [Tramo de revisión técnica](documentacion/arquitectura/rtv.md)
