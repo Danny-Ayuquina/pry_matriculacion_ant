@@ -96,6 +96,23 @@ class TurnosWebTests(TestCase):
         self.assertEqual(cliente.post("/tramites/tramite-demo-1/turno/", datos, **HTTPS).status_code, 403)
         self.assertFalse(TurnoRegistro.objects.exists())
 
+    def test_turno_recien_reservado_sirve_para_registrar_la_rtv(self):
+        turno_id = self._reservar(self.dueno).json()["turno_id"]
+        # El Inspector recupera el turno del trámite y registra la RTV con ese turno persistido.
+        recuperado = self._cliente(self.inspector).get("/tramites/tramite-demo-1/turno/", **HTTPS).json()
+        self.assertEqual(recuperado["turno_id"], turno_id)
+        respuesta = self._cliente(self.inspector).post(
+            f"/turnos/{turno_id}/rtv/", {"resultado": "aprobada"}, **HTTPS
+        )
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertEqual(respuesta.json()["resultado"], "aprobada")
+        rtv = self._cliente(self.dueno).get("/tramites/tramite-demo-1/rtv/", **HTTPS).json()
+        self.assertEqual(rtv["resultado"], "aprobada")
+        # Con la RTV registrada, el trámite ya no puede reservar otro turno.
+        otra = self._reservar(self.dueno, hora="09:00")
+        self.assertEqual(otra.status_code, 409)
+        self.assertIn("RTV", otra.json()["error"])
+
     def test_consulta_del_turno_para_dueno_e_inspector(self):
         ruta = "/tramites/tramite-demo-1/turno/"
         self.assertEqual(self._cliente(self.dueno).get(ruta, **HTTPS).status_code, 404)

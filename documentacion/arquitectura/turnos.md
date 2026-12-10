@@ -1,6 +1,6 @@
 # Tramo de turnos
 
-Rama `turnos`, creada desde `7e5b128f327b0621e59eaa6f5da12c0474d987f4`, con `main` (`aefd6e3`) incorporado para usar el trámite persistido de consulta y pago y la RTV ya integrada. El código está en `matriculacion/turnos/`.
+Rama `turnos`, creada desde `7e5b128f327b0621e59eaa6f5da12c0474d987f4`, con `main` (`11935e9`) incorporado para usar el trámite persistido de consulta y pago y la RTV ya integrada. El código está en `matriculacion/turnos/`.
 
 ## Módulos
 
@@ -74,7 +74,7 @@ docker compose exec -T web python manage.py cargar_demo_turnos --con-turnos
 
 ## Pruebas del tramo
 
-Todas se ejecutan con `docker compose exec -T web python manage.py test`, que usa el PostgreSQL de pruebas `db_pruebas`. Resultado del 9 de diciembre de 2026: 82 pruebas aprobadas.
+Todas se ejecutan con `docker compose exec -T web python manage.py test`, que usa el PostgreSQL de pruebas `db_pruebas`. Resultado del 9 de diciembre de 2026: 83 pruebas aprobadas.
 
 | ID | Escenario | Persistencia | Resultado |
 | --- | --- | --- | --- |
@@ -84,6 +84,7 @@ Todas se ejecutan con `docker compose exec -T web python manage.py test`, que us
 | R17 | 50 reintentos simultáneos del mismo trámite y horario: 1 turno con el mismo ID y 1 cupo tomado | PostgreSQL, 50 hilos | aprobado |
 | R17 | Un segundo turno del trámite revierte el cupo; la base rechaza el sobrecupo | PostgreSQL | aprobado |
 | Zona horaria | Una reserva de las 20:30 de Ecuador conserva fecha y hora locales al consultar de nuevo; en UTC es 01:30 del día siguiente | Doble, PostgreSQL y HTTP | aprobado |
+| RTV | Un turno recién reservado lo recupera el Inspector y sirve para registrar la RTV (201). Después el trámite ya no reserva otro turno | HTTP y PostgreSQL | aprobado |
 | R19 | El comprobante solo tiene centro, fecha, hora, placa e identificadores, sin datos personales | HTTP | aprobado |
 | RS08 | Un titular ajeno y el Emisor reciben 403; sin sesión, 401; la reserva exige CSRF | HTTP | aprobado |
 
