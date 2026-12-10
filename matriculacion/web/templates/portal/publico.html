@@ -1,0 +1,26 @@
+{% extends "portal/base.html" %}
+{% block title %}Consulta pública · Portal de matriculación{% endblock %}
+{% block content %}
+<div class="acceso portada">
+    <section class="presentacion" aria-labelledby="titulo-publico">
+        <h1 id="titulo-publico">Consulta y renueva tu matrícula vehicular</h1>
+        <p>Consulta los datos públicos por placa. Si vas a realizar el trámite, ingresa como titular.</p>
+        {% if user.is_authenticated %}
+            <a class="boton boton-entrada" href="{% url 'inicio' %}">Ir a mi panel</a>
+        {% else %}
+            <a class="boton boton-entrada" href="{% url 'ingresar' %}">Iniciar sesión</a>
+        {% endif %}
+    </section>
+    {% include "portal/consulta.html" %}
+</div>
+<section class="tarjeta ruta-publica" aria-labelledby="titulo-ruta">
+    <h2 id="titulo-ruta">Pasos de una renovación</h2>
+    <ol class="ruta">
+        <li>Consulta</li>
+        <li>Pago</li>
+        <li>Turno</li>
+        <li>Revisión técnica</li>
+        <li>Emisión</li>
+    </ol>
+</section>
+{% endblock %}

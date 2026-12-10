@@ -37,15 +37,18 @@ class PortalTests(TestCase):
 
     def test_portal_exige_login_y_se_puede_cerrar_sesion_con_csrf(self):
         cliente = Client(enforce_csrf_checks=True)
-        self.assertRedirects(cliente.get("/", **HOST), "/ingresar/?next=/", fetch_redirect_response=False)
+        inicio = reverse("inicio")
+        self.assertRedirects(
+            cliente.get(inicio, **HOST), "/ingresar/?next=/panel/", fetch_redirect_response=False
+        )
         login = reverse("ingresar")
         formulario = cliente.get(login, **HOST)
         self.assertContains(formulario, "Inicia sesión")
         datos = {"username": self.titular.username, "password": CLAVE}
         self.assertEqual(cliente.post(login, datos, **HOST).status_code, 403)
         datos["csrfmiddlewaretoken"] = cliente.cookies["csrftoken"].value
-        self.assertRedirects(cliente.post(login, datos, **HOST), "/", fetch_redirect_response=False)
-        panel = cliente.get("/", **HOST)
+        self.assertRedirects(cliente.post(login, datos, **HOST), inicio, fetch_redirect_response=False)
+        panel = cliente.get(inicio, **HOST)
         self.assertContains(panel, 'id="panel-titular"')
         self.assertContains(panel, "tramite-propio")
         self.assertNotContains(panel, "tramite-de-otra-persona")
@@ -56,11 +59,20 @@ class PortalTests(TestCase):
             cliente.post(salir, {"csrfmiddlewaretoken": cliente.cookies["csrftoken"].value}, **HOST),
             login, fetch_redirect_response=False,
         )
-        self.assertEqual(cliente.get("/", **HOST).status_code, 302)
+        self.assertEqual(cliente.get(inicio, **HOST).status_code, 302)
+
+    def test_el_publico_accede_a_la_consulta_y_puede_ir_al_login(self):
+        pagina = self.client.get("/", **HOST)
+        self.assertContains(pagina, 'id="consulta-publica"')
+        self.assertContains(pagina, f'href="{reverse("ingresar")}"')
+        self.assertNotContains(pagina, 'id="panel-titular"')
+        respuesta = self.client.get(reverse("consulta_publica"), {"placa": "DEMO-002"}, **HOST)
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(set(respuesta.json()), {"marca", "modelo", "anio", "clase", "vigencia"})
 
     def test_auditor_solo_ve_su_modulo(self):
         self.client.force_login(self.auditor)
-        panel = self.client.get("/", **HOST)
+        panel = self.client.get(reverse("inicio"), **HOST)
         self.assertContains(panel, 'id="panel-auditor"')
         self.assertNotContains(panel, 'id="panel-titular"')
         self.assertNotContains(panel, 'id="panel-emisor"')
@@ -101,8 +113,8 @@ class PortalTests(TestCase):
                 "username": nombre, "password": claves[nombre],
                 "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
             }, **HOST)
-            self.assertEqual(respuesta.url, "/")
-            self.assertContains(cliente.get("/", **HOST), f'id="panel-{rol}"')
+            self.assertEqual(respuesta.url, reverse("inicio"))
+            self.assertContains(cliente.get(reverse("inicio"), **HOST), f'id="panel-{rol}"')
             return cliente
 
         def enviar(cliente, ruta, datos=None, **cabeceras):
@@ -125,7 +137,7 @@ class PortalTests(TestCase):
         turno_id = turno.json()["turno_id"]
 
         inspector = ingresar("inspector")
-        self.assertContains(inspector.get("/", **HOST), turno_id)
+        self.assertContains(inspector.get(reverse("inicio"), **HOST), turno_id)
         self.assertEqual(enviar(inspector, reverse("registrar_rtv", args=[turno_id]),
                                {"resultado": "aprobada"}).status_code, 201)
         emisor = ingresar("emisor")

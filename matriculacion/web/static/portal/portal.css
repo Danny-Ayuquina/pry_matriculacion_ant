@@ -36,13 +36,15 @@ p { margin-bottom: 14px; color: var(--secundario); }
 .topbar-enlace { color: inherit; text-underline-offset: 4px; }
 .cuenta { display: flex; gap: 12px; align-items: center; font-size: .9rem; }
 .cuenta span { overflow-wrap: anywhere; }
-.boton { display: inline-block; width: fit-content; padding: 10px 17px; border: 1px solid transparent; border-radius: 8px; background: var(--verde); color: #fff; font-weight: 700; cursor: pointer; }
+.boton { display: inline-block; width: fit-content; padding: 10px 17px; border: 1px solid transparent; border-radius: 8px; background: var(--verde); color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; }
 .boton:hover:not(:disabled) { background: var(--verde-oscuro); }
 .boton:disabled { background: #e3eaeb; color: #53656d; cursor: not-allowed; }
 .boton-secundario { background: var(--menta); color: var(--verde-oscuro); border-color: #b9d8d0; }
 .boton-secundario:hover:not(:disabled) { background: #cfe6df; }
 .boton-claro { padding: 7px 12px; background: transparent; border-color: #a0b9c4; }
 .boton-claro:hover:not(:disabled) { background: #2b4b5b; }
+.boton-entrada { margin-top: 6px; background: var(--oro); color: var(--tinta); }
+.boton-entrada:hover:not(:disabled) { background: #ffe6a9; }
 
 .acceso { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; margin-block: 47px 26px; }
 .presentacion { padding: clamp(26px, 4vw, 49px); background: #163848; color: var(--papel); border-radius: var(--redondo); }
@@ -59,6 +61,9 @@ p { margin-bottom: 14px; color: var(--secundario); }
 .consulta p { margin-bottom: 0; }
 .consulta .resultado { grid-column: 1 / -1; margin: 0; }
 .consulta .resultado:empty { display: none; }
+.portada .consulta { grid-template-columns: 1fr; margin-bottom: 0; align-content: center; }
+.ruta-publica .ruta { margin-top: 17px; }
+.ruta-publica .ruta li::marker { color: var(--verde); }
 .seleccion-tramite .fila-formulario + .fila-formulario { margin-top: 14px; }
 .encabezado-panel { margin: 35px 0 24px; }
 .encabezado-panel h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); }

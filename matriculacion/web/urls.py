@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.urls import include, path
 from django.views.decorators.http import require_safe
 
-from .portal import panel
+from .portal import panel, publico
 
 
 @require_safe
@@ -12,7 +12,8 @@ def salud(request):
 
 
 urlpatterns = [
-    path("", panel, name="inicio"),
+    path("", publico, name="publico"),
+    path("panel/", panel, name="inicio"),
     path("ingresar/", LoginView.as_view(template_name="portal/ingresar.html"), name="ingresar"),
     path("salir/", LogoutView.as_view(), name="salir"),
     path("salud/", salud, name="salud"),

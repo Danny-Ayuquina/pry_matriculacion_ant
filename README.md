@@ -48,7 +48,7 @@ docker compose exec -T web python manage.py preparar_demo_web
 
 El comando crea datos sintéticos en el esquema `portal` de PostgreSQL y muestra una clave aleatoria para cada cuenta demo nueva. Conserva las claves y los resultados al repetirlo. Usa `--rotar-claves` si necesitas generar otras. Las claves se guardan como hashes en PostgreSQL. La consola solo muestra las claves nuevas.
 
-Abre [el portal local](https://localhost:8443/) en un navegador que confíe en la CA local. Puedes consultar una placa sin iniciar sesión. El panel muestra las opciones de los roles asignados a cada cuenta:
+Abre [la portada pública](https://localhost:8443/) en un navegador que confíe en la CA local. Puedes consultar una placa sin iniciar sesión. Para continuar, ve al [login](https://localhost:8443/ingresar/) y entra al [panel](https://localhost:8443/panel/), que muestra las opciones de los roles asignados a cada cuenta:
 
 | Cuenta | Acciones para la demo |
 | --- | --- |

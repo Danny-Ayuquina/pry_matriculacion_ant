@@ -23,6 +23,11 @@ ROLES_VISIBLES = {
 
 
 @require_safe
+def publico(request):
+    return render(request, "portal/publico.html")
+
+
+@require_safe
 @login_required
 @never_cache
 def panel(request):
