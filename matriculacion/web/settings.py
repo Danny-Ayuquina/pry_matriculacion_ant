@@ -13,6 +13,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "matriculacion.consulta_pago",
     "matriculacion.rtv",
+    "matriculacion.emision",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
