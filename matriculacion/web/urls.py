@@ -13,4 +13,5 @@ urlpatterns = [
     path("salud/", salud, name="salud"),
     path("", include("matriculacion.consulta_pago.urls")),
     path("", include("matriculacion.rtv.urls")),
+    path("", include("matriculacion.turnos.urls")),
 ]

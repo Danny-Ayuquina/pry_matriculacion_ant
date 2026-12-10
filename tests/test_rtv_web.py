@@ -15,6 +15,7 @@ from matriculacion.dominio import RTV
 from matriculacion.rtv.aplicacion import Revision
 from matriculacion.rtv.models import RevisionRegistro
 from matriculacion.rtv.repositorios import RevisionRepositorioDjango
+from matriculacion.turnos.demo import cargar_turnos_demo
 
 
 HTTPS = {"secure": True, "headers": {"host": "localhost"}}
@@ -36,6 +37,7 @@ class RtvWebTests(TestCase):
         cls.inspector = usuario_con_rol("inspector-demo", "inspector")
         cls.emisor = usuario_con_rol("emisor-demo", "emisor")
         cargar_escenarios(str(cls.dueno.pk))
+        cargar_turnos_demo()
 
     def _cliente(self, usuario=None, **opciones):
         cliente = Client(**opciones)

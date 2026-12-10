@@ -51,7 +51,7 @@ Comando: `docker compose exec -T web python manage.py test`. Resultado del 9 de 
 
 ## Pendientes
 
-- **Turnos.** `turnos_demo.py` es un doble. Al integrar, `_turnos()` en `vistas.py` y el comando de demo deben usar el `TurnoRepository` persistido.
+- **Turnos.** Resuelto en la rama `turnos`: `_turnos()` y `cargar_demo_rtv` usan `TurnoRepositorioDjango`. `turnos_demo.py` queda como doble para las pruebas unitarias.
 - **Reinspección (R22).** Hay un resultado por trámite.
 - **QR y asistencia (R21).** No se valida la asistencia ni la fecha del turno.
 - **Inicio de sesión y bitácora.** No hay pantalla de acceso ni evento de auditoría por la revisión.
