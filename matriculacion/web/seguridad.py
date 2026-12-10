@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from matriculacion.dominio import Actor, Rol
 
-from .models import RegistroIntentosAcceso
+from .models import CredencialTOTP, RegistroIntentosAcceso
 
 
 ROLES_CON_MFA = frozenset({Rol.INSPECTOR, Rol.EMISOR, Rol.AUDITOR})
@@ -23,10 +23,12 @@ def actor_de_usuario(usuario) -> Actor:
 
 
 def requiere_mfa(usuario) -> bool:
-    """Todo rol del personal (Inspector, Emisor, Auditor) requiere segundo factor TOTP (RS01, R29)."""
+    """Todo rol del personal requiere MFA obligatorio; otras cuentas lo usan si tienen TOTP habilitado."""
     if not usuario.is_authenticated or not usuario.is_active:
         return False
-    return usuario.groups.filter(name__in=[rol.value for rol in ROLES_CON_MFA]).exists()
+    if usuario.groups.filter(name__in=[rol.value for rol in ROLES_CON_MFA]).exists():
+        return True
+    return CredencialTOTP.objects.filter(user=usuario, habilitado=True).exists()
 
 
 def esta_bloqueado(clave: str, ahora=None):

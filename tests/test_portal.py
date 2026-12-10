@@ -116,7 +116,7 @@ class PortalTests(TestCase):
                 "username": nombre, "password": claves[nombre],
                 "csrfmiddlewaretoken": cliente.cookies["csrftoken"].value,
             }, **HOST)
-            if rol in {"inspector", "emisor", "auditor"}:
+            if rol in {"titular", "inspector", "emisor", "auditor"}:
                 self.assertEqual(respuesta.url, reverse("ingresar_mfa"))
                 cliente.get(reverse("ingresar_mfa"), **HOST)
                 secreto = CredencialTOTP.objects.get(user__username=nombre).secreto_base32
@@ -299,3 +299,11 @@ class PortalTests(TestCase):
             "csrfmiddlewaretoken": cliente2.cookies["csrftoken"].value,
         }, **HOST)
         self.assertEqual(bloqueado_mfa.status_code, 429)
+
+    def test_preparar_demo_genera_totp_y_qr_para_las_cuatro_cuentas(self):
+        salida = StringIO()
+        call_command("preparar_demo_web", "--qr", stdout=salida)
+        texto = salida.getvalue()
+        for nombre in ("titular-demo", "inspector-demo", "emisor-demo", "auditor-demo"):
+            self.assertTrue(CredencialTOTP.objects.filter(user__username=nombre, habilitado=True).exists())
+            self.assertIn(f"URI {nombre}: otpauth://totp/", texto)
