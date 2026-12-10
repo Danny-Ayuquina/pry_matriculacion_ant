@@ -43,27 +43,28 @@ El script comprueba la redirección desde el puerto 8080 y valida la cadena y el
 Desde la raíz del proyecto y con Compose levantado:
 
 ```powershell
-docker compose exec -T web python manage.py preparar_demo_web
+docker compose exec -T web python manage.py preparar_demo_web --qr
 ```
 
-El comando crea datos sintéticos en el esquema `portal` de PostgreSQL y muestra una clave aleatoria para cada cuenta demo nueva. Conserva las claves y los resultados al repetirlo. Usa `--rotar-claves` si necesitas generar otras. Las claves se guardan como hashes en PostgreSQL. La consola solo muestra las claves nuevas.
+El comando crea datos sintéticos en el esquema `portal` de PostgreSQL, muestra una clave aleatoria para cada cuenta demo nueva y genera secretos TOTP (con códigos QR escaneables en consola mediante `--qr`) para las cuatro cuentas de demostración (`titular-demo`, `inspector-demo`, `emisor-demo` y `auditor-demo`). Conserva las claves y secretos al repetirlo; usa `--rotar-claves` si necesitas regenerarlos. Las claves se guardan como hashes en PostgreSQL y la consola solo muestra las claves nuevas.
 
 Abre [la portada pública](https://localhost:8443/) en un navegador que confíe en la CA local. Puedes consultar una placa sin iniciar sesión. Para continuar, ve al [login](https://localhost:8443/ingresar/) y entra al [panel](https://localhost:8443/panel/), que muestra las opciones de los roles asignados a cada cuenta:
 
 | Cuenta | Acciones para la demo |
 | --- | --- |
-| `titular-demo` | Consultar la placa **DEMO-002**, abrir o seleccionar su trámite, confirmar el pago simulado y reservar un turno. Después puede consultar la RTV y su comprobante. |
+| `titular-demo` | Consultar la placa **PBA-4821** (o **DEMO-002**), abrir o seleccionar su trámite, confirmar el pago simulado y reservar un turno. Después puede consultar la RTV y su comprobante. |
 | `inspector-demo` | Actualizar el panel, seleccionar el turno recién reservado y registrar la RTV. Si la rechaza, se selecciona al menos un defecto. |
 | `emisor-demo` | Seleccionar el mismo trámite, consultar la RTV y emitir el comprobante simulado cuando corresponda. |
 | `auditor-demo` | Consultar los eventos en la bitácora para el identificador del trámite. |
 
 `DEMO-001` permite mostrar un trámite terminado y `DEMO-003` una RTV rechazada. Para repetir el recorrido desde cero, ejecuta `cargar_demo_consulta_pago --reiniciar` y vuelve a ejecutar `preparar_demo_web`. El reinicio limpia los trámites sintéticos y sus resultados. La bitácora conserva sus eventos y las cuentas mantienen sus claves.
 
-El navegador llega por HTTPS a Caddy, que sirve los archivos estáticos y reenvía el login, los paneles y las API al adaptador Django. Las pantallas reutilizan las API y los casos de uso existentes. Las cuentas, trámites, pagos, horarios, turnos, RTV, documentos y bitácora se persisten en PostgreSQL. La consulta de los catálogos institucionales sigue usando adaptadores simulados. Los esquemas y usuarios por entidad, MFA y los controles de producción siguen pendientes.
+El navegador llega por HTTPS a Caddy, que sirve los archivos estáticos y reenvía el login (con segundo factor TOTP en `/ingresar/mfa/` y bloqueo temporal tras 5 intentos fallidos), los paneles y las API al adaptador Django. Las pantallas reutilizan las API y los casos de uso existentes. Las cuentas, credenciales TOTP, registros de intentos, trámites, pagos, horarios, turnos, RTV, documentos y bitácora se persisten en PostgreSQL. La consulta de los catálogos institucionales sigue usando adaptadores simulados. Los esquemas y usuarios por entidad y los controles de producción siguen pendientes.
 
 ## Integración del equipo
 
 - [Arquitectura hexagonal](documentacion/arquitectura/Arquitectura%20hexagonal%20final.md)
+- [Guía de demostración hexagonal](documentacion/arquitectura/guia-demostracion-hexagonal.md)
 - [Contratos y convenciones de la base](documentacion/arquitectura/contratos-base.md)
 - [Flujo de matriculación](documentacion/flujo%20de%20procesos/Diagrama%20de%20flujo%20matriculaci%C3%B3n.md)
 - [Trazabilidad y MITRE ATT&CK](documentacion/matrices/controles-base.md)
