@@ -1,19 +1,13 @@
-"""Doble de TurnoRepository con turnos sintéticos, hasta integrar la persistencia de turnos."""
+"""Doble en memoria de TurnoRepository para pruebas unitarias sin base de datos.
 
-from datetime import datetime
+Usa los mismos turnos que `matriculacion.turnos.demo.TURNOS_DEMO`, que la demo persiste.
+"""
 
-from matriculacion.dominio import ZONA_TURNOS, Turno
+from matriculacion.dominio import Turno
+from matriculacion.turnos.demo import TURNOS_DEMO
 
 
-_INICIO = datetime(2026, 12, 9, 9, 0, tzinfo=ZONA_TURNOS)
-
-TURNOS = {
-    turno.id: turno
-    for turno in (
-        Turno("turno-demo-1", "tramite-demo-1", "centro-demo", _INICIO),
-        Turno("turno-demo-3", "tramite-demo-3", "centro-demo", _INICIO.replace(hour=10)),
-    )
-}
+TURNOS = {turno.id: turno for turno in TURNOS_DEMO}
 
 
 class TurnosDemo:

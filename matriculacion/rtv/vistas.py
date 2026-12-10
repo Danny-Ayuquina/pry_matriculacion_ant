@@ -7,15 +7,15 @@ from django.views.decorators.http import require_POST, require_safe
 from matriculacion.consulta_pago.repositorios import TramiteRepositorioDjango
 from matriculacion.consulta_pago.vistas import _error, _formulario_con_campos, con_actor
 from matriculacion.dominio import RTV
+from matriculacion.turnos.repositorios import TurnoRepositorioDjango
 
 from .aplicacion import DEFECTOS, ConsultarRTV, RegistrarRTV, TurnoNoEncontrado
 from .repositorios import RevisionRepositorioDjango
-from .turnos_demo import TurnosDemo
 
 
 def _turnos():
-    """Punto de integración: sustituir por el TurnoRepository persistido."""
-    return TurnosDemo()
+    """TurnoRepository persistido del módulo de turnos."""
+    return TurnoRepositorioDjango()
 
 
 def _estado(tramite) -> dict:

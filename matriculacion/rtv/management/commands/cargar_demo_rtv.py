@@ -7,7 +7,8 @@ from matriculacion.consulta_pago.repositorios import TramiteRepositorioDjango
 from matriculacion.dominio import RTV, Rol
 from matriculacion.rtv.aplicacion import RegistrarRTV
 from matriculacion.rtv.repositorios import RevisionRepositorioDjango
-from matriculacion.rtv.turnos_demo import TurnosDemo
+from matriculacion.turnos.demo import cargar_turnos_demo
+from matriculacion.turnos.repositorios import TurnoRepositorioDjango
 from matriculacion.web.seguridad import actor_de_usuario
 
 
@@ -33,10 +34,12 @@ class Command(BaseCommand):
         if not opciones["con_resultados"]:
             return
         tramites, revisiones = TramiteRepositorioDjango(), RevisionRepositorioDjango()
-        registrar = RegistrarRTV(TurnosDemo(), tramites, revisiones, timezone.now)
+        cargar_turnos_demo()
+        turnos = TurnoRepositorioDjango()
+        registrar = RegistrarRTV(turnos, tramites, revisiones, timezone.now)
         inspector = actor_de_usuario(cuentas[Rol.INSPECTOR])
         for turno_id, resultado, observaciones in CASOS:
-            tramite_id = TurnosDemo().obtener(turno_id).tramite_id
+            tramite_id = turnos.obtener(turno_id).tramite_id
             if tramites.obtener(tramite_id).rtv == RTV.PENDIENTE:
                 registrar.ejecutar(inspector, turno_id, resultado, observaciones)
             self.stdout.write(f"{tramite_id}\t{turno_id}\t{tramites.obtener(tramite_id).rtv}")
