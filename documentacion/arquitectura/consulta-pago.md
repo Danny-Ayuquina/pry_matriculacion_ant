@@ -44,7 +44,7 @@ Después se aplica `validar_reserva` o `validar_emision` del dominio con el `Tra
 - **Pruebas Django:** `escenarios.cargar_escenarios(titular_id)` los persiste y deja el pago de `tramite-demo-3` registrado mediante `PagoPort`. El `titular_id` debe ser `str(usuario.pk)` del titular de la prueba.
 - **Base del portal:** el comando `cargar_demo_consulta_pago` crea las cuentas `titular-demo` y `titular-ajeno` en el grupo `titular`, sin contraseña utilizable, y carga los escenarios.
 
-**Repetir la carga.** Volver a ejecutar el comando no duplica datos y conserva el avance de la demo: un `tramite-demo-2` ya pagado sigue `confirmado` y la RTV registrada se mantiene. Para volver al estado inicial a propósito se usa `--reiniciar`. Esa opción borra los pagos y los trámites de los tres escenarios y los vuelve a crear. Lo mismo hace `cargar_escenarios(titular_id, reiniciar=True)`.
+**Repetir la carga.** Volver a ejecutar el comando conserva un pago confirmado y la RTV registrada. Para volver al estado inicial se usa `--reiniciar`, que comprueba la identidad de los tres trámites sintéticos, limpia sus pagos y sus revisiones si el módulo RTV está instalado, y vuelve a crear los escenarios. Si encuentra un trámite con datos distintos o una dependencia protegida de otro módulo, cancela el reinicio sin aplicar cambios. Lo mismo hace `cargar_escenarios(titular_id, reiniciar=True)`.
 
 ```powershell
 docker compose exec -T web python manage.py cargar_demo_consulta_pago

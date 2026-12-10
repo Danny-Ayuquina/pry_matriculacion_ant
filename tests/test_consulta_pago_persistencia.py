@@ -5,9 +5,12 @@ from dataclasses import replace
 from decimal import Decimal
 from io import StringIO
 from threading import Barrier
+from unittest import skipUnless
 
+from django.apps import apps
 from django.contrib.auth.models import User
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import connection
 from django.test import TestCase, TransactionTestCase
 
@@ -149,4 +152,38 @@ class RecargaDeEscenariosTests(TestCase):
 
     def test_el_comando_sin_reinicio_conserva_el_avance(self):
         call_command("cargar_demo_consulta_pago", stdout=StringIO())
+        self.assertEqual(PagoSimuladoDjango().consultar("tramite-demo-2"), Pago.CONFIRMADO)
+
+    @skipUnless(apps.is_installed("matriculacion.rtv"), "La prueba requiere el módulo de RTV")
+    def test_reinicio_con_rtv_solo_limpia_los_escenarios(self):
+        revisiones = apps.get_model("rtv", "RevisionRegistro")
+        revisiones.objects.create(
+            tramite_id="tramite-demo-3", turno_id="turno-demo-3",
+            resultado=RTV.APROBADA, inspector_id="1",
+        )
+        tramite_ajeno = Tramite("tramite-ajeno", "200", "DEMO-004", 2026, Pago.SIN_DEUDA, RTV.RECHAZADA)
+        TramiteRepositorioDjango().abrir(tramite_ajeno, Decimal("0.00"))
+        revision_ajena = revisiones.objects.create(
+            tramite_id=tramite_ajeno.id, turno_id="otro-turno",
+            resultado=RTV.RECHAZADA, observaciones=["frenos"], inspector_id="1",
+        )
+
+        call_command("cargar_demo_consulta_pago", stdout=StringIO())
+        self.assertTrue(revisiones.objects.filter(tramite_id="tramite-demo-3").exists())
+        call_command("cargar_demo_consulta_pago", "--reiniciar", stdout=StringIO())
+
+        self.assertFalse(revisiones.objects.filter(tramite_id="tramite-demo-3").exists())
+        tramites = TramiteRepositorioDjango()
+        self.assertEqual(tramites.obtener("tramite-demo-3").rtv, RTV.PENDIENTE)
+        self.assertEqual(tramites.obtener("tramite-demo-2").pago, Pago.PENDIENTE)
+        self.assertTrue(revisiones.objects.filter(pk=revision_ajena.pk).exists())
+        self.assertEqual(tramites.obtener(tramite_ajeno.id), tramite_ajeno)
+
+    def test_reinicio_rechaza_un_id_demo_que_pertenece_a_otro_titular(self):
+        TramiteRegistro.objects.filter(pk="tramite-demo-1").update(titular_id="200")
+
+        with self.assertRaisesMessage(CommandError, "no coincide con el escenario de demostración"):
+            call_command("cargar_demo_consulta_pago", "--reiniciar", stdout=StringIO())
+
+        self.assertEqual(TramiteRegistro.objects.get(pk="tramite-demo-1").titular_id, "200")
         self.assertEqual(PagoSimuladoDjango().consultar("tramite-demo-2"), Pago.CONFIRMADO)
