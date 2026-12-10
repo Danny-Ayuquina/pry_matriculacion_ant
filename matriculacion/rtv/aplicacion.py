@@ -114,7 +114,6 @@ class ConsultarRTV:
         if tramite is None:
             raise TramiteNoEncontrado(tramite_id)
         revision = self._revisiones.obtener(tramite.id)
-        # El estado y las observaciones salen de la misma lectura: la RTV pudo registrarse después de leer el trámite.
-        if revision is not None:
-            tramite = replace(tramite, rtv=revision.resultado)
-        return tramite, revision
+        # El resultado observado prevalece incluso si se registró o eliminó después de leer el trámite.
+        resultado = RTV.PENDIENTE if revision is None else revision.resultado
+        return replace(tramite, rtv=resultado), revision

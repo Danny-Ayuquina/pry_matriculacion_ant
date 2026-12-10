@@ -106,6 +106,29 @@ class RtvWebTests(TestCase):
             "observaciones": ["Frenos fuera de tolerancia"],
         })
 
+    def test_consulta_devuelve_pendiente_si_el_reinicio_borra_la_rtv_mientras_se_lee(self):
+        registro = self._registrar(self.inspector, resultado="rechazada", observaciones="frenos")
+        self.assertEqual(registro.status_code, 201)
+        repositorio = TramiteRepositorioDjango()
+        leer = repositorio.obtener
+
+        def leer_y_reiniciar(tramite_id):
+            tramite = leer(tramite_id)
+            cargar_escenarios(str(self.dueno.pk), reiniciar=True)
+            return tramite
+
+        with (
+            patch.object(repositorio, "obtener", side_effect=leer_y_reiniciar),
+            patch("matriculacion.rtv.vistas.TramiteRepositorioDjango", return_value=repositorio),
+        ):
+            respuesta = self._cliente(self.emisor).get(CONSULTA, **HTTPS)
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json(), {
+            "tramite_id": "tramite-demo-1", "resultado": "pendiente", "requiere_nueva_revision": False,
+            "observaciones": [],
+        })
+
     def test_registro_exige_csrf(self):
         cliente = self._cliente(self.inspector, enforce_csrf_checks=True)
         self.assertEqual(cliente.post(RUTA, {"resultado": "aprobada"}, **HTTPS).status_code, 403)
