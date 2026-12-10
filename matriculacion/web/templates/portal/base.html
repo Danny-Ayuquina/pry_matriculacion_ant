@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="es-EC">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Portal de matriculación{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+    <script defer src="{% static 'portal/portal.js' %}"></script>
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
+    <header class="topbar">
+        <div class="contenedor topbar-interior">
+            <a class="marca" href="{% url 'inicio' %}">
+                <span class="marca-icono" aria-hidden="true">MV</span>
+                <span>Portal de matriculación</span>
+            </a>
+            {% if user.is_authenticated %}
+                <form class="cuenta" action="{% url 'salir' %}" method="post">
+                    {% csrf_token %}
+                    <span>{{ user.get_username }}</span>
+                    <button class="boton boton-claro" type="submit">Cerrar sesión</button>
+                </form>
+            {% else %}
+                <a class="topbar-enlace" href="#consulta-publica">Consulta pública</a>
+            {% endif %}
+        </div>
+    </header>
+    <main id="contenido" class="contenedor">
+        <noscript><p class="aviso">Activa JavaScript para consultar y gestionar los trámites en este portal.</p></noscript>
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="contenedor pie">Prototipo académico de matriculación vehicular · Datos de demostración</footer>
+</body>
+</html>

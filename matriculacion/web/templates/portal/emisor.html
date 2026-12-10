@@ -1,0 +1,22 @@
+<section class="tarjeta panel-personal" id="panel-emisor" aria-labelledby="titulo-emisor">
+    <h2 id="titulo-emisor">Emitir comprobante</h2>
+    <p>Consulta la RTV del trámite y emite el comprobante cuando el pago esté al día y la revisión esté aprobada.</p>
+    {% if funciones_incompatibles %}
+        <p class="aviso aviso-error">Esta cuenta tiene los roles Inspector y Emisor. Los permisos de emisión se mantienen separados.</p>
+    {% else %}
+        <form id="emitir-documento" method="post" class="campos">
+            <label for="tramite-emisor">Trámite</label>
+            <select id="tramite-emisor" required>
+                <option value="">Selecciona un trámite</option>
+                {% for tramite in para_emision %}
+                    <option value="{{ tramite.id }}">{{ tramite.placa }} · {{ tramite.periodo }} · {{ tramite.id }}</option>
+                {% endfor %}
+            </select>
+            <div class="fila-formulario">
+                <button type="button" id="consultar-rtv-emisor" class="boton boton-secundario">Ver estado de RTV</button>
+                <button type="submit" class="boton">Emitir comprobante</button>
+            </div>
+        </form>
+        <div id="resultado-emisor" class="resultado" role="status" aria-live="polite"></div>
+    {% endif %}
+</section>

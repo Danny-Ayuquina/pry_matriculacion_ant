@@ -38,6 +38,29 @@ El script comprueba la redirección desde el puerto 8080 y valida la cadena y el
 
 `GET /salud/` devuelve `{"estado":"ok"}` cuando la entrada llega a Django. El puerto de Django y el de PostgreSQL son internos. La red local del proyecto incluye **solo** los contenedores de este entorno. Para detenerlos y conservar los datos, usa `docker compose down`.
 
+## Portal y recorrido de demostración
+
+Desde la raíz del proyecto y con Compose levantado:
+
+```powershell
+docker compose exec -T web python manage.py preparar_demo_web
+```
+
+El comando crea datos sintéticos en el esquema `portal` de PostgreSQL y muestra una clave aleatoria para cada cuenta demo nueva. Conserva las claves y los resultados al repetirlo. Usa `--rotar-claves` si necesitas generar otras. Las claves se guardan como hashes en PostgreSQL. La consola solo muestra las claves nuevas.
+
+Abre [el portal local](https://localhost:8443/) en un navegador que confíe en la CA local. Puedes consultar una placa sin iniciar sesión. El panel muestra las opciones de los roles asignados a cada cuenta:
+
+| Cuenta | Acciones para la demo |
+| --- | --- |
+| `titular-demo` | Consultar la placa **DEMO-002**, abrir o seleccionar su trámite, confirmar el pago simulado y reservar un turno. Después puede consultar la RTV y su comprobante. |
+| `inspector-demo` | Actualizar el panel, seleccionar el turno recién reservado y registrar la RTV. Si la rechaza, se selecciona al menos un defecto. |
+| `emisor-demo` | Seleccionar el mismo trámite, consultar la RTV y emitir el comprobante simulado cuando corresponda. |
+| `auditor-demo` | Consultar los eventos en la bitácora para el identificador del trámite. |
+
+`DEMO-001` permite mostrar un trámite terminado y `DEMO-003` una RTV rechazada. Para repetir el recorrido desde cero, ejecuta `cargar_demo_consulta_pago --reiniciar` y vuelve a ejecutar `preparar_demo_web`. El reinicio limpia los trámites sintéticos y sus resultados. La bitácora conserva sus eventos y las cuentas mantienen sus claves.
+
+El navegador llega por HTTPS a Caddy, que sirve los archivos estáticos y reenvía el login, los paneles y las API al adaptador Django. Las pantallas reutilizan las API y los casos de uso existentes. Las cuentas, trámites, pagos, horarios, turnos, RTV, documentos y bitácora se persisten en PostgreSQL. La consulta de los catálogos institucionales sigue usando adaptadores simulados. Los esquemas y usuarios por entidad, MFA y los controles de producción siguen pendientes.
+
 ## Integración del equipo
 
 - [Arquitectura hexagonal](documentacion/arquitectura/Arquitectura%20hexagonal%20final.md)

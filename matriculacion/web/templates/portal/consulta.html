@@ -1,0 +1,14 @@
+<section id="consulta-publica" class="tarjeta consulta" aria-labelledby="titulo-consulta">
+    <div>
+        <h2 id="titulo-consulta">Consulta vehicular</h2>
+        <p>Conoce los datos públicos del vehículo. Prueba con la placa <strong>DEMO-002</strong>.</p>
+    </div>
+    <form id="buscar-placa" method="get" action="{% url 'consulta_publica' %}" class="fila-formulario">
+        <div class="grupo-campo">
+            <label for="placa-publica">Placa</label>
+            <input id="placa-publica" name="placa" placeholder="DEMO-002" required maxlength="9" autocomplete="off">
+        </div>
+        <button class="boton boton-secundario" type="submit">Consultar</button>
+    </form>
+    <div id="resultado-placa" class="resultado" role="status" aria-live="polite"></div>
+</section>

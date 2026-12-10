@@ -1,0 +1,13 @@
+<section class="tarjeta panel-personal" id="panel-auditor" aria-labelledby="titulo-auditor">
+    <h2 id="titulo-auditor">Bitácora de auditoría</h2>
+    <p>Consulta los eventos del trámite. El acceso del Auditor queda registrado en la bitácora.</p>
+    <form id="consultar-bitacora" method="get" class="fila-formulario">
+        <div class="grupo-campo">
+            <label for="tramite-auditor">Identificador del trámite</label>
+            <input id="tramite-auditor" list="auditoria-tramites" required maxlength="64" pattern="[a-z0-9\-]+" placeholder="tramite-demo-1">
+            <datalist id="auditoria-tramites">{% for id in auditados %}<option value="{{ id }}"></option>{% endfor %}</datalist>
+        </div>
+        <button type="submit" class="boton">Consultar eventos</button>
+    </form>
+    <div id="resultado-auditor" class="resultado" role="status" aria-live="polite"></div>
+</section>

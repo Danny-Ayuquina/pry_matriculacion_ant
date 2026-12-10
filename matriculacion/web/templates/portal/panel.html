@@ -1,0 +1,27 @@
+{% extends "portal/base.html" %}
+{% block title %}Mi panel · Portal de matriculación{% endblock %}
+{% block content %}
+<section class="encabezado-panel">
+    <div>
+        <h1>Panel de matriculación</h1>
+        {% if roles_visibles %}<p>Acceso como <strong>{{ roles_visibles|join:", " }}</strong></p>{% endif %}
+    </div>
+    {% if roles_visibles %}
+    <nav class="nav-modulos" aria-label="Módulos de tu cuenta">
+        {% if es_titular %}
+            <a href="#consulta-publica">Consulta</a><a href="#pago">Pago</a><a href="#turno">Turno</a>
+            <a href="#mi-revision">RTV</a><a href="#mi-documento">Documento</a>
+        {% endif %}
+        {% if es_inspector %}<a href="#panel-inspector">Registrar revisión</a>{% endif %}
+        {% if es_emisor %}<a href="#panel-emisor">Emisión</a>{% endif %}
+        {% if es_auditor %}<a href="#panel-auditor">Bitácora</a>{% endif %}
+    </nav>
+    {% else %}
+        <p class="aviso">Tu cuenta todavía no tiene un rol asignado.</p>
+    {% endif %}
+</section>
+{% if es_titular %}{% include "portal/titular.html" %}{% endif %}
+{% if es_inspector %}{% include "portal/inspector.html" %}{% endif %}
+{% if es_emisor %}{% include "portal/emisor.html" %}{% endif %}
+{% if es_auditor %}{% include "portal/auditor.html" %}{% endif %}
+{% endblock %}

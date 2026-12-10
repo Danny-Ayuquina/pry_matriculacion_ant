@@ -1,0 +1,34 @@
+{% extends "portal/base.html" %}
+{% block title %}Iniciar sesión · Portal de matriculación{% endblock %}
+{% block content %}
+<div class="acceso">
+    <section class="presentacion" aria-labelledby="titulo">
+        <h1 id="titulo">Renueva tu matrícula vehicular</h1>
+        <p>Consulta el estado de tu vehículo y completa el trámite en cinco etapas.</p>
+        <ol class="ruta">
+            <li>Consulta</li>
+            <li>Pago</li>
+            <li>Turno</li>
+            <li>Revisión técnica</li>
+            <li>Emisión</li>
+        </ol>
+    </section>
+    <section class="tarjeta login" aria-labelledby="titulo-ingreso">
+        <h2 id="titulo-ingreso">Inicia sesión</h2>
+        <p>Ingresa con tu cuenta de demostración para acceder a las opciones de tu rol.</p>
+        <form method="post" action="{% url 'ingresar' %}" class="campos">
+            {% csrf_token %}
+            {% if form.errors %}
+                <p class="aviso aviso-error" role="alert">El usuario o la contraseña son incorrectos.</p>
+            {% endif %}
+            <label for="{{ form.username.id_for_label }}">Usuario</label>
+            {{ form.username }}
+            <label for="{{ form.password.id_for_label }}">Contraseña</label>
+            {{ form.password }}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button class="boton" type="submit">Ingresar</button>
+        </form>
+    </section>
+</div>
+{% include "portal/consulta.html" %}
+{% endblock %}

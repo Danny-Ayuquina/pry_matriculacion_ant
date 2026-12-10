@@ -1,0 +1,61 @@
+<div id="panel-titular">
+    {% include "portal/consulta.html" %}
+    <section class="tarjeta seleccion-tramite" aria-labelledby="titulo-tramite">
+        <div>
+            <h2 id="titulo-tramite">Mi trámite</h2>
+            <p>Selecciona un trámite existente o abre uno con tu placa.</p>
+        </div>
+        <div class="fila-formulario">
+            <div class="grupo-campo">
+                <label for="tramite-titular">Trámite</label>
+                <select id="tramite-titular">
+                    <option value="">Selecciona un trámite</option>
+                    {% for tramite in propios %}
+                        <option value="{{ tramite.id }}">{{ tramite.placa }} · {{ tramite.periodo }} · {{ tramite.id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="button" id="actualizar-tramite" class="boton boton-secundario">Actualizar estado</button>
+        </div>
+        <form id="abrir-tramite" action="{% url 'abrir_tramite' %}" method="post" class="fila-formulario">
+            <div class="grupo-campo">
+                <label for="placa-propia">Placa de mi vehículo</label>
+                <input id="placa-propia" name="placa" required maxlength="9" placeholder="DEMO-002" autocomplete="off">
+            </div>
+            <button type="submit" class="boton">Abrir trámite</button>
+        </form>
+        <div id="resultado-tramite" class="resultado" role="status" aria-live="polite"></div>
+    </section>
+    <div class="grilla-modulos">
+        <section class="tarjeta" id="pago" aria-labelledby="titulo-pago">
+            <h2 id="titulo-pago">Pago simulado</h2>
+            <div id="estado-pago" class="resultado" role="status" aria-live="polite">Selecciona un trámite para ver sus valores.</div>
+            <button type="button" id="confirmar-pago" class="boton" disabled>Confirmar pago simulado</button>
+        </section>
+        <section class="tarjeta" id="turno" aria-labelledby="titulo-turno">
+            <h2 id="titulo-turno">Reserva de turno</h2>
+            <form id="reservar-turno" method="post" class="campos">
+                <label for="centro-turno">Centro</label>
+                <select id="centro-turno" name="centro_id" required>
+                    {% for id, nombre in centros %}<option value="{{ id }}">{{ nombre }}</option>{% endfor %}
+                </select>
+                <label for="fecha-turno">Fecha (hora de Ecuador)</label>
+                <input id="fecha-turno" name="fecha" type="date" min="{{ hoy|date:'Y-m-d' }}" value="{{ hoy|date:'Y-m-d' }}" required>
+                <button id="buscar-horarios" type="button" class="boton boton-secundario" disabled>Ver horarios</button>
+                <label for="hora-turno">Horarios disponibles</label>
+                <select id="hora-turno" name="hora" required disabled><option value="">Busca los horarios de la fecha</option></select>
+                <button id="confirmar-turno" type="submit" class="boton" disabled>Reservar turno</button>
+            </form>
+            <div id="estado-turno" class="resultado" role="status" aria-live="polite">Selecciona un trámite para consultar su turno.</div>
+            <div id="resultado-horarios" class="resultado" role="status" aria-live="polite"></div>
+        </section>
+        <section class="tarjeta" id="mi-revision" aria-labelledby="titulo-mi-rtv">
+            <h2 id="titulo-mi-rtv">Mi revisión técnica</h2>
+            <div id="estado-rtv" class="resultado" role="status" aria-live="polite">Selecciona un trámite para consultar su RTV.</div>
+        </section>
+        <section class="tarjeta" id="mi-documento" aria-labelledby="titulo-mi-documento">
+            <h2 id="titulo-mi-documento">Mi comprobante</h2>
+            <div id="estado-documento" class="resultado" role="status" aria-live="polite">El comprobante aparece cuando un Emisor finaliza el trámite.</div>
+        </section>
+    </div>
+</div>
