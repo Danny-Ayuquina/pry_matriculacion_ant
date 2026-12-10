@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="es-EC">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Portal de matriculación{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+    <script defer src="{% static 'portal/portal.js' %}"></script>
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+    <header class="topbar">
+        <div class="contenedor topbar-interior">
+            <a class="marca" href="{% url 'publico' %}">
+                <span class="marca-icono" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </span>
+                <span class="marca-texto">
+                    <strong>Portal de Matriculación</strong>
+                    <small>Renovación vehicular · Servicio digital</small>
+                </span>
+            </a>
+            <nav class="topbar-acciones" aria-label="Navegación principal">
+                <span id="reloj-ecuador" class="reloj-header mono" title="Hora oficial de Ecuador (America/Guayaquil)" aria-label="Hora oficial de Ecuador">ECT --:--:--</span>
+                {% if user.is_authenticated %}
+                    <a class="topbar-enlace" href="{% url 'publico' %}">Consulta pública</a>
+                    <a class="topbar-enlace" href="{% url 'inicio' %}">Mi panel</a>
+                    <div class="cuenta">
+                        <span class="usuario-pill" title="Cuenta activa">
+                            <span class="usuario-punto" aria-hidden="true"></span>
+                            {{ user.get_username }}
+                        </span>
+                        <form action="{% url 'salir' %}" method="post">
+                            {% csrf_token %}
+                            <button class="boton boton-claro" type="submit">Cerrar sesión</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a class="topbar-enlace" href="{% url 'publico' %}#consulta-publica">Consulta pública</a>
+                    <a class="boton boton-entrada boton-compacto" href="{% url 'ingresar' %}">Iniciar sesión</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main id="contenido" class="contenedor">
+        <noscript><p class="aviso aviso-alerta" role="alert">Activa JavaScript para consultar placas, gestionar trámites y registrar operaciones en este portal.</p></noscript>
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="contenedor pie">
+        <div class="pie-interior">
+            <p>Portal de Matriculación Vehicular · Arquitectura hexagonal en cinco etapas</p>
+            <p class="pie-meta">Conexión cifrada TLS · Datos sintéticos de demostración</p>
+        </div>
+    </footer>
+</body>
+</html>

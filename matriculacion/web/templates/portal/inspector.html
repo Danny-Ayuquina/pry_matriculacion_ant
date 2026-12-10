@@ -1,0 +1,65 @@
+{% load tz %}
+<section class="tarjeta panel-personal" id="panel-inspector" aria-labelledby="titulo-inspector">
+    <div class="cabecera-modulo">
+        <span class="etapa-tag">Etapa 4 · Inspector</span>
+        <h2 id="titulo-inspector">Registrar revisión técnica vehicular (RTV)</h2>
+    </div>
+    <p>Selecciona un turno reservado de la bandeja para consultar su estado o registrar el resultado de la inspección. Si rechazas la revisión, debes seleccionar al menos un defecto.</p>
+    {% if funciones_incompatibles %}
+        <p class="aviso aviso-error" role="alert">Esta cuenta tiene los roles Inspector y Emisor. Los permisos de registro se mantienen separados.</p>
+    {% elif turnos %}
+        <div class="bandeja-turnos" id="bandeja-turnos" aria-label="Bandeja de turnos reservados">
+            {% for turno in turnos %}
+                <button type="button" class="turno-item" data-turno-id="{{ turno.id }}" data-estado="{{ turno.estado_rtv }}">
+                    <span class="turno-item-top">
+                        <strong class="mono">{{ turno.tramite.placa }}</strong>
+                        <span class="badge {% if turno.estado_rtv == 'aprobada' %}badge-ok{% elif turno.estado_rtv == 'rechazada' %}badge-error{% else %}badge-pendiente{% endif %}">{{ turno.etiqueta_rtv }}</span>
+                    </span>
+                    <span class="turno-item-meta mono">{{ turno.horario.inicio|localtime|date:"d/m/Y H:i" }} · {{ turno.id }}</span>
+                </button>
+            {% endfor %}
+        </div>
+        <form id="registrar-rtv" method="post" class="campos">
+            {% csrf_token %}
+            <div class="grupo-campo">
+                <label for="turno-inspector">Turno reservado</label>
+                <select id="turno-inspector" required>
+                    <option value="">Selecciona un turno</option>
+                    {% for turno in turnos %}
+                        <option value="{{ turno.id }}" data-tramite="{{ turno.tramite_id }}" data-estado="{{ turno.estado_rtv }}">{{ turno.tramite.placa }} · {{ turno.horario.inicio|localtime|date:"d/m/Y H:i" }} · {{ turno.etiqueta_rtv }} ({{ turno.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <fieldset class="fieldset-radio">
+                <legend>Resultado de la inspección</legend>
+                <div class="opciones-radio">
+                    <label class="casilla casilla-tarjeta">
+                        <input type="radio" name="resultado" value="aprobada" checked>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        Aprobada
+                    </label>
+                    <label class="casilla casilla-tarjeta">
+                        <input type="radio" name="resultado" value="rechazada">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        Rechazada
+                    </label>
+                </div>
+            </fieldset>
+            <fieldset id="defectos-rtv" hidden>
+                <legend>Defectos encontrados <span id="contador-defectos" class="contador-inline">(0 seleccionados)</span></legend>
+                <div class="lista-defectos">
+                    {% for codigo, descripcion in defectos %}
+                        <label class="casilla casilla-defecto"><input type="checkbox" name="defectos" value="{{ codigo }}"> {{ descripcion }}</label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div class="fila-formulario">
+                <button type="submit" id="boton-registrar-rtv" class="boton">Registrar RTV</button>
+                <button type="button" id="consultar-rtv-inspector" class="boton boton-secundario">Consultar resultado</button>
+            </div>
+        </form>
+        <div id="resultado-inspector" class="resultado" role="status" aria-live="polite"></div>
+    {% else %}
+        <p class="aviso">Todavía no hay turnos reservados. Actualiza el panel cuando el Titular haya agendado.</p>
+    {% endif %}
+</section>

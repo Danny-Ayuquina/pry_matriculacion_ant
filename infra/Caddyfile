@@ -13,7 +13,15 @@ https://localhost:8443 {
 		protocols tls1.2 tls1.3
 	}
 
-	reverse_proxy web:8000 {
-		header_up X-Forwarded-Proto https
+	handle_path /assets/* {
+		root * /srv/portal-assets
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8000 {
+			header_up X-Forwarded-Proto https
+		}
 	}
 }

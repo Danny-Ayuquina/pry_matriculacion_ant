@@ -1,0 +1,24 @@
+<section class="tarjeta panel-personal" id="panel-auditor" aria-labelledby="titulo-auditor">
+    <div class="cabecera-modulo">
+        <span class="etapa-tag">Trazabilidad · Auditor</span>
+        <h2 id="titulo-auditor">Bitácora inmutable de auditoría</h2>
+    </div>
+    <p>Consulta la línea de tiempo de eventos por trámite. Cada consulta del Auditor queda registrada automáticamente en la bitácora.</p>
+    <form id="consultar-bitacora" method="get" class="fila-formulario">
+        <div class="grupo-campo">
+            <label for="tramite-auditor">Identificador del trámite</label>
+            <input id="tramite-auditor" class="mono" list="auditoria-tramites" required maxlength="64" pattern="[a-z0-9\-]+" placeholder="tramite-demo-1" autocomplete="off">
+            <datalist id="auditoria-tramites">{% for id in auditados %}<option value="{{ id }}"></option>{% endfor %}</datalist>
+        </div>
+        <button type="submit" class="boton">Consultar eventos</button>
+    </form>
+    {% if auditados %}
+    <div class="chips-demo" aria-label="Trámites con eventos registrados">
+        <span>Trámites con eventos:</span>
+        {% for id in auditados %}
+            <button type="button" class="chip-demo mono" data-tramite-auditor="{{ id }}">{{ id }}</button>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div id="resultado-auditor" class="resultado" role="status" aria-live="polite"></div>
+</section>

@@ -54,6 +54,7 @@ services:
       - "127.0.0.1:8443:8443"
     volumes:
       - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./matriculacion/web/static:/srv/portal-assets:ro
       - datos_caddy:/data
     depends_on: [web]
     networks: [entrada]

@@ -1,0 +1,37 @@
+<section class="tarjeta panel-personal" id="panel-emisor" aria-labelledby="titulo-emisor">
+    <div class="cabecera-modulo">
+        <span class="etapa-tag">Etapa 5 · Emisor</span>
+        <h2 id="titulo-emisor">Mesa de validación y emisión</h2>
+    </div>
+    <p>Selecciona un trámite para verificar el cumplimiento de requisitos (pago al día y RTV aprobada) y emitir el comprobante anual de circulación.</p>
+    {% if funciones_incompatibles %}
+        <p class="aviso aviso-error" role="alert">Esta cuenta tiene los roles Inspector y Emisor. Los permisos de emisión se mantienen separados.</p>
+    {% else %}
+        <form id="emitir-documento" method="post" class="campos">
+            {% csrf_token %}
+            <div class="grupo-campo">
+                <label for="tramite-emisor">Trámite</label>
+                <select id="tramite-emisor" required>
+                    <option value="">Selecciona un trámite</option>
+                    {% for tramite in para_emision %}
+                        <option value="{{ tramite.id }}" data-pago="{{ tramite.pago }}" data-rtv="{{ tramite.rtv }}" data-emitido="{{ tramite.ya_emitido|yesno:'true,false' }}">{{ tramite.placa }} · {{ tramite.periodo }} · {{ tramite.etiqueta_emision }} ({{ tramite.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div id="requisitos-emisor" class="checklist-emisor" hidden>
+                <h3>Requisitos de matriculación</h3>
+                <ul class="lista-requisitos">
+                    <li id="req-pago">Pago al día o sin deuda</li>
+                    <li id="req-rtv">Revisión técnica vehicular (RTV) aprobada</li>
+                    <li id="req-estado">Estado de emisión</li>
+                </ul>
+            </div>
+            <div class="fila-formulario">
+                <button type="button" id="consultar-rtv-emisor" class="boton boton-secundario">Ver estado de RTV</button>
+                <button type="submit" id="boton-emitir-documento" class="boton">Emitir comprobante</button>
+                <button type="button" id="imprimir-documento-emisor" class="boton boton-secundario" hidden>Imprimir / Guardar PDF</button>
+            </div>
+        </form>
+        <div id="resultado-emisor" class="resultado" role="status" aria-live="polite"></div>
+    {% endif %}
+</section>

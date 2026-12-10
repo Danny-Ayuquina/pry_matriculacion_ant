@@ -33,6 +33,12 @@ VEHICULOS = (
                      CUENTA_TITULAR_DEMO, Decimal("120.00"), Decimal("8.50")),
     VehiculoSimulado("DEMO-004", "Marca Demo", "Modelo Cuatro", 2019, "Motocicleta", "2026-12-31",
                      CUENTA_TITULAR_AJENO, Decimal("40.00"), Decimal("0.00")),
+    VehiculoSimulado("PBA-4821", "Chevrolet", "Sail 1.5", 2021, "Automóvil", "2026-12-31",
+                     CUENTA_TITULAR_DEMO, Decimal("64.50"), Decimal("12.00")),
+    VehiculoSimulado("PCQ-9104", "Toyota", "Hilux 4x4", 2020, "Camioneta", "2026-12-31",
+                     CUENTA_TITULAR_DEMO, Decimal("112.00"), Decimal("18.00")),
+    VehiculoSimulado("GBA-3317", "Kia", "Sportage R", 2022, "SUV", "2026-12-31",
+                     CUENTA_TITULAR_DEMO, Decimal("0.00"), Decimal("0.00")),
 )
 
 

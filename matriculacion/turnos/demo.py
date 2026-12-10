@@ -12,7 +12,7 @@ from .repositorios import TurnoRepositorioDjango
 
 
 CENTRO_DEMO = "centro-demo"
-CENTROS = {CENTRO_DEMO: "Centro de RTV de demostración"}
+CENTROS = {CENTRO_DEMO: "Centro de Revisión Norte · Carapungo"}
 CAPACIDAD_DEMO = 2
 # Incluye una franja nocturna: a las 20:30 de Ecuador ya es el día siguiente en UTC.
 HORAS_DEMO = (time(8), time(9), time(10), time(11), time(14), time(15), time(20, 30))

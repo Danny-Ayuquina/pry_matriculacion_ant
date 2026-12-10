@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+{% block title %}Iniciar sesión · Portal de matriculación{% endblock %}
+{% block content %}
+<div class="acceso acceso-login">
+    <section class="presentacion" aria-labelledby="titulo">
+        <span class="etiqueta-hero">Control de acceso por roles</span>
+        <h1 id="titulo">Renueva tu matrícula vehicular</h1>
+        <p>El portal adapta sus módulos según los permisos de tu cuenta y mantiene separadas las funciones operativas.</p>
+        <ul class="lista-roles">
+            <li><strong>Titular:</strong> consulta valores, confirma el pago, reserva turno y descarga el comprobante.</li>
+            <li><strong>Inspector:</strong> registra el resultado de la revisión técnica vehicular (RTV).</li>
+            <li><strong>Emisor:</strong> valida requisitos y emite el documento anual de circulación.</li>
+            <li><strong>Auditor:</strong> consulta la bitácora inmutable de eventos del trámite.</li>
+        </ul>
+    </section>
+    <section class="tarjeta login" aria-labelledby="titulo-ingreso">
+        <span class="etiqueta-suave">Autenticación</span>
+        <h2 id="titulo-ingreso">Inicia sesión</h2>
+        <p>Ingresa con tu cuenta de demostración para acceder a tu panel.</p>
+        <form method="post" action="{% url 'ingresar' %}" class="campos" id="form-login">
+            {% csrf_token %}
+            {% if form.errors %}
+                <p class="aviso aviso-error" role="alert">El usuario o la contraseña son incorrectos.</p>
+            {% endif %}
+            <div class="grupo-campo">
+                <label for="{{ form.username.id_for_label }}">Usuario</label>
+                {{ form.username }}
+            </div>
+            <div class="grupo-campo">
+                <label for="{{ form.password.id_for_label }}">Contraseña</label>
+                <div class="campo-clave">
+                    {{ form.password }}
+                    <button type="button" id="toggle-clave" class="boton-ver-clave" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+                </div>
+            </div>
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <div class="acciones-login">
+                <button class="boton" type="submit">Ingresar</button>
+                <a class="enlace-volver" href="{% url 'publico' %}">Volver a consulta pública</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

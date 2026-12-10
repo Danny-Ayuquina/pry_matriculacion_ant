@@ -1,0 +1,139 @@
+<div id="panel-titular">
+    <section id="mi-tramite-seccion" class="tarjeta seleccion-tramite" aria-labelledby="titulo-tramite">
+        <div class="cabecera-tarjeta">
+            <div>
+                <span class="etiqueta-suave">Expediente del titular</span>
+                <h2 id="titulo-tramite">Mi trámite de renovación</h2>
+                <p>Selecciona un trámite existente o abre uno nuevo ingresando la placa de tu vehículo.</p>
+            </div>
+            <div class="cabecera-expediente-acciones">
+                <span id="badge-placa-activa" class="placa-mini" hidden></span>
+                <button type="button" id="actualizar-tramite" class="boton boton-secundario">Actualizar estado</button>
+            </div>
+        </div>
+
+        <div class="controles-tramite">
+            <div class="grupo-campo">
+                <label for="tramite-titular">Trámite activo</label>
+                <select id="tramite-titular">
+                    <option value="">Selecciona un trámite</option>
+                    {% for tramite in propios %}
+                        <option value="{{ tramite.id }}" data-placa="{{ tramite.placa }}" data-periodo="{{ tramite.periodo }}">{{ tramite.placa }} · {{ tramite.periodo }} · {{ tramite.etiqueta_estado }} ({{ tramite.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <form id="abrir-tramite" action="{% url 'abrir_tramite' %}" method="post" class="fila-formulario">
+                {% csrf_token %}
+                <div class="grupo-campo">
+                    <label for="placa-propia">Abrir trámite por placa</label>
+                    <input id="placa-propia" class="input-placa-sm" name="placa" list="placas-titular" required maxlength="9" placeholder="PBA-4821" autocomplete="off" autocapitalize="characters">
+                    <datalist id="placas-titular">
+                        {% for vehiculo in placas_propias %}
+                            <option value="{{ vehiculo.placa }}">{{ vehiculo.marca }} {{ vehiculo.modelo }} ({{ vehiculo.anio }})</option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <button type="submit" class="boton">Abrir trámite</button>
+            </form>
+        </div>
+
+        {% if placas_disponibles %}
+        <div class="chips-demo chips-titular" aria-label="Tus vehículos sin trámite abierto">
+            <span>Tus vehículos sin trámite abierto:</span>
+            {% for vehiculo in placas_disponibles %}
+                <button type="button" class="chip-demo" data-placa-abrir="{{ vehiculo.placa }}">{{ vehiculo.placa }} · {{ vehiculo.marca }} {{ vehiculo.modelo }}</button>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div id="resultado-tramite" class="resultado" role="status" aria-live="polite"></div>
+
+        <div id="flujo-progreso" class="flujo-progreso" aria-label="Progreso del trámite en cinco etapas">
+            <ol class="stepper" id="stepper-titular">
+                <li class="step" data-step="1"><span class="step-num">1</span><span class="step-texto"><strong>Consulta</strong><small>Datos y apertura</small></span></li>
+                <li class="step" data-step="2"><span class="step-num">2</span><span class="step-texto"><strong>Pago</strong><small>Valores pendientes</small></span></li>
+                <li class="step" data-step="3"><span class="step-num">3</span><span class="step-texto"><strong>Turno</strong><small>Centro y horario</small></span></li>
+                <li class="step" data-step="4"><span class="step-num">4</span><span class="step-texto"><strong>RTV</strong><small>Revisión técnica</small></span></li>
+                <li class="step" data-step="5"><span class="step-num">5</span><span class="step-texto"><strong>Emisión</strong><small>Documento anual</small></span></li>
+            </ol>
+            <p id="guia-siguiente-paso" class="guia-paso">Selecciona o abre un trámite para ver su progreso y el siguiente paso.</p>
+        </div>
+    </section>
+
+    <div class="grilla-modulos">
+        <section class="tarjeta modulo-etapa" id="pago" data-etapa="2" aria-labelledby="titulo-pago">
+            <div class="cabecera-modulo">
+                <span class="etapa-tag">Etapa 2 · Recaudación</span>
+                <h2 id="titulo-pago">Pago simulado</h2>
+            </div>
+            <p class="descripcion-modulo">Consulta de valores pendientes en SRI, ANT, Municipio y Prefectura.</p>
+            <div id="estado-pago" class="resultado" role="status" aria-live="polite">Selecciona un trámite para ver sus valores.</div>
+            <div class="acciones-modulo">
+                <button type="button" id="confirmar-pago" class="boton" disabled>Confirmar pago simulado</button>
+            </div>
+        </section>
+
+        <section class="tarjeta modulo-etapa" id="turno" data-etapa="3" aria-labelledby="titulo-turno">
+            <div class="cabecera-modulo">
+                <span class="etapa-tag">Etapa 3 · Agendamiento</span>
+                <h2 id="titulo-turno">Reserva de turno</h2>
+            </div>
+            <p class="descripcion-modulo">Disponible únicamente cuando no existan valores pendientes de pago.</p>
+            <div id="estado-turno" class="resultado" role="status" aria-live="polite">Selecciona un trámite para consultar su turno.</div>
+            <form id="reservar-turno" method="post" class="campos">
+                <div class="fila-dos">
+                    <div class="grupo-campo">
+                        <label for="centro-turno">Centro de revisión</label>
+                        <select id="centro-turno" name="centro_id" required>
+                            {% for id, nombre in centros %}<option value="{{ id }}">{{ nombre }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="fecha-turno">Fecha (hora de Ecuador)</label>
+                        <input id="fecha-turno" name="fecha" type="date" min="{{ hoy|date:'Y-m-d' }}" value="{{ hoy|date:'Y-m-d' }}" required>
+                    </div>
+                </div>
+                <div class="fila-formulario">
+                    <button id="buscar-horarios" type="button" class="boton boton-secundario" disabled>Ver horarios disponibles</button>
+                </div>
+                <div class="grupo-campo">
+                    <label for="hora-turno">Horarios disponibles</label>
+                    <select id="hora-turno" name="hora" required disabled><option value="">Busca los horarios de la fecha</option></select>
+                </div>
+                <div class="acciones-modulo">
+                    <button id="confirmar-turno" type="submit" class="boton" disabled>Reservar turno</button>
+                </div>
+            </form>
+            <div id="resultado-horarios" class="resultado" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="tarjeta modulo-etapa" id="mi-revision" data-etapa="4" aria-labelledby="titulo-mi-rtv">
+            <div class="cabecera-modulo">
+                <span class="etapa-tag">Etapa 4 · Inspección</span>
+                <h2 id="titulo-mi-rtv">Mi revisión técnica (RTV)</h2>
+            </div>
+            <p class="descripcion-modulo">Resultado registrado por el Inspector en el centro de revisión.</p>
+            <div id="estado-rtv" class="resultado" role="status" aria-live="polite">Selecciona un trámite para consultar su RTV.</div>
+        </section>
+
+        <section class="tarjeta modulo-etapa" id="mi-documento" data-etapa="5" aria-labelledby="titulo-mi-documento">
+            <div class="cabecera-modulo">
+                <span class="etapa-tag">Etapa 5 · Documento</span>
+                <h2 id="titulo-mi-documento">Mi comprobante anual</h2>
+            </div>
+            <p class="descripcion-modulo">Disponible cuando el pago está al día, la RTV está aprobada y el Emisor finaliza el trámite.</p>
+            <div id="estado-documento" class="resultado" role="status" aria-live="polite">El comprobante aparece cuando un Emisor finaliza el trámite.</div>
+            <div class="acciones-modulo">
+                <button type="button" id="imprimir-documento" class="boton boton-secundario" hidden>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Imprimir / Guardar PDF
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <details class="consulta-colapsable">
+        <summary>Consulta vehicular pública (sin datos personales)</summary>
+        {% include "portal/consulta.html" %}
+    </details>
+</div>

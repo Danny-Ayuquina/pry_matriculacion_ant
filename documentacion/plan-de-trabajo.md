@@ -8,20 +8,23 @@ La demo local recorre la renovación anual con datos sintéticos. El titular con
 | --- | --- | --- |
 | Base hexagonal y HTTPS | Julio Blacio | Publicada en [`7e5b128`](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/commit/7e5b128f327b0621e59eaa6f5da12c0474d987f4). Incluye Caddy, Django, PostgreSQL, los contratos del dominio y la guía de arranque. Se verificaron la CA local, la redirección HTTP 308 y TLS 1.2 y 1.3 (**RS14**). |
 | Consulta y pago | Danny Ayuquina | [PR #1](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/pull/1) integrado. Incluye consulta pública de cinco campos, titularidad, pago simulado idempotente y los tres estados de pago. Se corrigieron los formularios multipart con CSRF y el reinicio de los escenarios (**R06, R08, R13, RS08**). |
-| Revisión técnica | Andrea Raura | [PR #2](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/pull/2) integrado. El Inspector registra la RTV y la consulta devuelve estado y observaciones coherentes, incluso durante el reinicio de la demo. La corrección de Julio quedó en [`aefd6e3`](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/commit/aefd6e3d5e156010a42eee713066f040ff1e105e) con **58 pruebas aprobadas en PostgreSQL**. La entrada todavía usa turnos sintéticos (**RS15, R23, R28**). |
+| Revisión técnica | Andrea Raura | [PR #2](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/pull/2) integrado. El Inspector registra la RTV y la consulta devuelve estado y observaciones coherentes, incluso durante el reinicio de la demo. La corrección de Julio quedó en [`aefd6e3`](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/commit/aefd6e3d5e156010a42eee713066f040ff1e105e) con **58 pruebas aprobadas en PostgreSQL** (**RS15, R23, R28**). |
+| Turnos | Danny Ayuquina | [PR #3](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/pull/3) integrado en [`730466a`](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/commit/730466ad9cb0a76b7054f3016448e37f1f2f0043). Reserva persistida en PostgreSQL con cupo atómico, validación de pago en servidor, horario `America/Guayaquil` y conexión con RTV (**R16, R17**). |
+| Emisión y auditoría | Danny Ayuquina | [PR #4](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/pull/4) integrado en [`fec0688`](https://github.com/Danny-Ayuquina/pry_matriculacion_ant/commit/fec0688). Emisión simulada condicionada a pago al día y RTV aprobada, separación Inspector/Emisor y registro de eventos en bitácora (**R26, R28**). |
+| Portal web y rediseño frontend | Julio Blacio / Andrea Raura | Rama `mejoras-frontend` integrada en `main`. Separa la consulta pública (`/`) del panel autenticado (`/panel/`), incorpora diseño civic-tech responsivo, stepper de 5 etapas, bandeja de turnos, mesa de validación, bitácora en línea de tiempo, reloj `ECT` en cabecera, placas ecuatorianas (`PBA-4821`, `PCQ-9104`, `GBA-3317`) con autocompletado y **113 pruebas aprobadas en PostgreSQL**. |
 
-Las ramas `consulta-pago` y `revision-tecnica` se retiraron de GitHub una vez integradas. Los cambios y sus PR siguen en el historial.
+Las ramas `consulta-pago`, `revision-tecnica`, `turnos` y `emision-auditoria` quedaron integradas en `main`.
 
-## Orden y responsables
+## Estado de entregables
 
 | Orden | Responsable | Rama | Estado | Entrega |
 | --- | --- | --- | --- | --- |
-| 1 | Danny Ayuquina | `turnos` | Pendiente de implementación | Reserva persistida con control de cupo, hora local y conexión de RTV al repositorio real de turnos. |
-| 2 | Danny Ayuquina | `emision-auditoria` | Pendiente de implementación | Comprobante simulado con control de rol, pago y RTV, más un evento básico de auditoría. Puede avanzar en paralelo con turnos. |
-| 3 | Julio Blacio | PR de ambas ramas hacia `main` | Pendiente de los PR de Danny | Revisar los cambios, detectar errores, comprobar los casos de prueba sobre el resultado combinado y coordinar los ajustes con Danny. |
-| 4 | Julio y Danny | `main` | Pendiente de revisión | Integrar primero turnos y después emisión. Probar el recorrido completo por HTTPS desde el commit integrado. |
-| 5 | Julio Blacio | `main` | Pendiente de la integración de Danny | Auditar el diseño del frontend con Antigravity y entregar a Andrea los hallazgos con prioridad, pantallas afectadas y criterios de aceptación. |
-| 6 | Andrea Raura | `mejoras-frontend` (propuesta) | Pendiente de la auditoría | Aplicar los ajustes acordados y dejar un PR con capturas comparativas y resultado de las pruebas del flujo. |
+| 1 | Danny Ayuquina | `turnos` | Integrada (`#3`) | Reserva persistida con control de cupo, hora local y conexión de RTV al repositorio real de turnos. |
+| 2 | Danny Ayuquina | `emision-auditoria` | Integrada (`#4`) | Comprobante simulado con control de rol, pago y RTV, más registro de eventos en bitácora. |
+| 3 | Julio Blacio | `main` | Completado | Revisión de PRs, pruebas combinadas sobre PostgreSQL y verificación HTTPS. |
+| 4 | Julio y Danny | `main` | Completado | Integración secuencial de turnos y emisión y recorrido completo por HTTPS. |
+| 5 | Julio Blacio | `mejoras-frontend` | Completado | Auditoría de usabilidad, accesibilidad y móvil sobre las 6 pantallas del portal. |
+| 6 | Julio / Andrea | `mejoras-frontend` → `main` | Integrada | Rediseño civic-tech completo, verificación visual en escritorio/móvil, guía de arquitectura hexagonal y 113 pruebas aprobadas. |
 
 ## Danny · Turnos
 
@@ -56,8 +59,8 @@ Para crear cada rama, ejecuta `git fetch origin` y luego `git switch -c NOMBRE_D
 
 ## Referencias y entorno
 
-- [Guía de arranque y pruebas](../README.md) · [Arquitectura hexagonal](arquitectura/Arquitectura%20hexagonal%20final.md) · [Contratos compartidos](arquitectura/contratos-base.md).
+- [Guía de arranque y pruebas](../README.md) · [Arquitectura hexagonal](arquitectura/Arquitectura%20hexagonal%20final.md) · [Guía de demostración hexagonal](arquitectura/guia-demostracion-hexagonal.md) · [Contratos compartidos](arquitectura/contratos-base.md).
 - [Flujo de matriculación](flujo%20de%20procesos/Diagrama%20de%20flujo%20matriculaci%C3%B3n.md) · [Matrices de riesgos](matrices/Matrices%20matriculacion%20vehicular.md) · [Controles y MITRE ATT&CK](matrices/controles-base.md).
-- [Consulta y pago](arquitectura/consulta-pago.md) · [Revisión técnica](arquitectura/rtv.md).
+- [Consulta y pago](arquitectura/consulta-pago.md) · [Turnos](arquitectura/turnos.md) · [Revisión técnica](arquitectura/rtv.md) · [Emisión y auditoría](arquitectura/emision-auditoria.md).
 
 El equipo continúa con la revisión de los PR y las pruebas locales en Docker Compose. Una CI mínima puede ejecutar el mismo comando de pruebas en los PR a `main` cuando el equipo decida incorporarla. La reinspección completa, MFA, cifrado en reposo, esquemas y usuarios por entidad, notificaciones y despliegue automático quedan para avances posteriores.

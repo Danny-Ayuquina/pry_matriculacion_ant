@@ -1,0 +1,75 @@
+{% extends "portal/base.html" %}
+{% block title %}Consulta pública · Portal de matriculación{% endblock %}
+{% block content %}
+<div class="acceso portada">
+    <section class="presentacion" aria-labelledby="titulo-publico">
+        <span class="etiqueta-hero">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Consulta pública sin datos personales
+        </span>
+        <h1 id="titulo-publico">Consulta y renueva tu matrícula vehicular</h1>
+        <p>Verifica al instante las características técnicas y la vigencia registradas en la ANT. Para consultar valores pendientes, pagar y agendar tu revisión técnica, ingresa con tu cuenta de titular.</p>
+        <div class="acciones-hero">
+            {% if user.is_authenticated %}
+                <a class="boton boton-entrada" href="{% url 'inicio' %}">Ir a mi panel</a>
+            {% else %}
+                <a class="boton boton-entrada" href="{% url 'ingresar' %}">Iniciar sesión</a>
+            {% endif %}
+            <a class="boton boton-fantasma" href="#flujo-renovacion">Explorar las 5 etapas</a>
+        </div>
+    </section>
+    {% include "portal/consulta.html" %}
+</div>
+
+<section id="flujo-renovacion" class="tarjeta ruta-publica" aria-labelledby="titulo-ruta">
+    <div class="cabecera-seccion">
+        <div>
+            <span class="etiqueta-suave">Proceso trazable</span>
+            <h2 id="titulo-ruta">Flujo de renovación en cinco etapas</h2>
+            <p>Cada etapa valida en el servidor los requisitos de la anterior antes de habilitar el siguiente paso.</p>
+        </div>
+    </div>
+    <ol class="ruta-timeline">
+        <li class="paso-nodo">
+            <div class="paso-cabeza">
+                <span class="paso-num">1</span>
+                <span class="paso-actor">Público / Titular</span>
+            </div>
+            <h3>Consulta</h3>
+            <p>Verificación vehicular y apertura del trámite con validaciones de ANT, SRI, Registro Civil y Prefectura.</p>
+        </li>
+        <li class="paso-nodo">
+            <div class="paso-cabeza">
+                <span class="paso-num">2</span>
+                <span class="paso-actor">Titular</span>
+            </div>
+            <h3>Pago</h3>
+            <p>Revisión de impuestos, tasas y multas pendientes y confirmación de pago antes de agendar.</p>
+        </li>
+        <li class="paso-nodo">
+            <div class="paso-cabeza">
+                <span class="paso-num">3</span>
+                <span class="paso-actor">Titular</span>
+            </div>
+            <h3>Turno</h3>
+            <p>Selección de centro, fecha y horario con reserva atómica de cupo y comprobante.</p>
+        </li>
+        <li class="paso-nodo">
+            <div class="paso-cabeza">
+                <span class="paso-num">4</span>
+                <span class="paso-actor">Inspector</span>
+            </div>
+            <h3>Revisión técnica</h3>
+            <p>Inspección física en el centro asignado y registro de aprobación o informe de observaciones.</p>
+        </li>
+        <li class="paso-nodo">
+            <div class="paso-cabeza">
+                <span class="paso-num">5</span>
+                <span class="paso-actor">Emisor / Auditor</span>
+            </div>
+            <h3>Emisión y bitácora</h3>
+            <p>Validación integral de requisitos, emisión del documento anual, bitácora y descarga.</p>
+        </li>
+    </ol>
+</section>
+{% endblock %}

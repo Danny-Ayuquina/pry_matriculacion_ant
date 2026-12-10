@@ -15,7 +15,24 @@ INSTALLED_APPS = [
     "matriculacion.rtv",
     "matriculacion.turnos",
     "matriculacion.emision",
+    "matriculacion.web",
 ]
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+            ],
+        },
+    },
+]
+STATIC_URL = "/assets/"
+LOGIN_URL = "ingresar"
+LOGIN_REDIRECT_URL = "inicio"
+LOGOUT_REDIRECT_URL = "ingresar"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
